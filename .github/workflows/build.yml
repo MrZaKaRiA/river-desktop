@@ -90,8 +90,38 @@ jobs:
         shell: bash
         run: node scripts/set-default-url.mjs "${{ github.event.inputs.default_url }}"
 
-      # Unsigned by design (see SIGNING.md). We pass NO APPLE_* env, so Tauri
-      # builds unsigned instead of failing on an empty signing identity.
+      # macOS signing/notarization. When the APPLE_* secrets are present the
+      # build is signed with your Developer ID and notarized by Apple, so a
+      # DOWNLOADED app opens with no Gatekeeper prompt at all. When they're
+      # absent we ad-hoc sign (identity "-") so the build still succeeds and
+      # installs (a downloaded copy then shows the one-time prompt, cleared with
+      # `xattr -cr`). See DEVELOPERS.md → "Open without warnings".
+      - name: Configure macOS signing
+        if: startsWith(matrix.platform, 'macos')
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ] && [ -n "$APPLE_SIGNING_IDENTITY" ]; then
+            {
+              echo "APPLE_CERTIFICATE<<EOF"; echo "$APPLE_CERTIFICATE"; echo "EOF"
+              echo "APPLE_CERTIFICATE_PASSWORD=$APPLE_CERTIFICATE_PASSWORD"
+              echo "APPLE_SIGNING_IDENTITY=$APPLE_SIGNING_IDENTITY"
+              echo "APPLE_ID=$APPLE_ID"
+              echo "APPLE_PASSWORD=$APPLE_PASSWORD"
+              echo "APPLE_TEAM_ID=$APPLE_TEAM_ID"
+            } >> "$GITHUB_ENV"
+            echo "✓ Developer ID signing + notarization enabled."
+          else
+            echo "APPLE_SIGNING_IDENTITY=-" >> "$GITHUB_ENV"
+            echo "ℹ No Apple secrets — building ad-hoc signed (unnotarized)."
+          fi
+
       - name: Build the installers
         shell: bash
         run: npm run build
