@@ -1,0 +1,146 @@
+name: build
+
+# Builds the RIVER ERP desktop launcher for every desktop CPU/OS combination and
+# renames each installer to a strict, unambiguous file name so a user can tell at
+# a glance exactly which one they need — e.g.
+#
+#   RIVER-ERP_0.1.0_macOS-Apple-Silicon-arm64.dmg
+#   RIVER-ERP_0.1.0_macOS-Intel-x64.dmg
+#   RIVER-ERP_0.1.0_Windows-ARM64.msi   (+ -setup.exe)
+#   RIVER-ERP_0.1.0_Windows-x64.msi      (+ -setup.exe)
+#   RIVER-ERP_0.1.0_Linux-ARM64.deb      (+ .AppImage, .rpm)
+#   RIVER-ERP_0.1.0_Linux-x64.deb        (+ .AppImage, .rpm)
+#
+# Every target is built on a NATIVE-architecture runner (no cross-compiling), so
+# the ARM binaries are true ARM64 builds.
+#
+# Two ways to run it:
+#   • Actions tab → "build" → Run workflow → (optionally) type your default URL.
+#   • Push a tag like v0.1.0  →  builds + attaches installers to a draft Release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      default_url:
+        description: 'Default instance URL to bake into the launcher (optional, e.g. https://erp.your-company.com)'
+        required: false
+        default: ''
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.asset }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # ── macOS ──────────────────────────────────────────────────────────
+          - platform: macos-latest      # Apple Silicon (arm64) — "Mac M" chips
+            asset: macOS-Apple-Silicon-arm64
+          - platform: macos-13          # Intel (x86_64)
+            asset: macOS-Intel-x64
+          # ── Windows ────────────────────────────────────────────────────────
+          - platform: windows-11-arm    # native ARM64 runner — true Windows on ARM
+            asset: Windows-ARM64
+          - platform: windows-latest    # x64
+            asset: Windows-x64
+          # ── Linux ──────────────────────────────────────────────────────────
+          - platform: ubuntu-22.04-arm  # native ARM64 runner
+            asset: Linux-ARM64
+          - platform: ubuntu-22.04      # x64
+            asset: Linux-x64
+    runs-on: ${{ matrix.platform }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux build dependencies
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev librsvg2-dev \
+            libayatana-appindicator3-dev patchelf
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install npm dependencies
+        run: npm install
+
+      - name: Ensure an app icon exists, then generate the icon set
+        shell: bash
+        run: |
+          if [ ! -f app-icon.png ]; then node scripts/make-placeholder-icon.mjs; fi
+          npm run tauri -- icon app-icon.png
+
+      - name: Bake the default URL into the launcher
+        if: ${{ github.event.inputs.default_url != '' }}
+        shell: bash
+        run: node scripts/set-default-url.mjs "${{ github.event.inputs.default_url }}"
+
+      # Unsigned by design (see SIGNING.md). We pass NO APPLE_* env, so Tauri
+      # builds unsigned instead of failing on an empty signing identity.
+      - name: Build the installers
+        shell: bash
+        run: npm run build
+
+      # Rename every produced installer to a strict, self-describing name. Only
+      # files under a Tauri `bundle/` directory are collected, so the raw app
+      # binary is never mistaken for an installer.
+      - name: Collect + strictly rename installers
+        shell: bash
+        run: |
+          set -e
+          mkdir -p dist
+          VER=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          ASSET="${{ matrix.asset }}"
+          count=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            ext="${f##*.}"
+            base="RIVER-ERP_${VER}_${ASSET}"
+            # NSIS installers end in "-setup.exe"; keep that suffix so the .exe
+            # and the .msi never collide.
+            case "$f" in *-setup.exe) base="${base}-setup";; esac
+            dest="dist/${base}.${ext}"
+            i=2
+            while [ -e "$dest" ]; do dest="dist/${base}-${i}.${ext}"; i=$((i+1)); done
+            cp "$f" "$dest"
+            echo "  → $(basename "$dest")"
+            count=$((count+1))
+          done < <(find src-tauri/target -type f -path '*/bundle/*' \
+                     \( -name '*.dmg' -o -name '*.msi' -o -name '*.exe' \
+                        -o -name '*.deb' -o -name '*.AppImage' -o -name '*.rpm' \) 2>/dev/null)
+          echo "Collected $count installer(s) for ${ASSET}."
+          ls -la dist
+
+      - name: Upload installers as a run artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: RIVER-ERP_${{ matrix.asset }}
+          path: dist/*
+          if-no-files-found: warn
+          retention-days: 30
+
+      # On a tag push, attach the strictly-named installers to a draft Release.
+      # softprops creates the release on first need and each matrix job appends
+      # its own files to it.
+      - name: Attach to draft Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          files: dist/*
+          fail_on_unmatched_files: false

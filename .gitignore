@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# rust / tauri build output
+src-tauri/target/
+src-tauri/gen/
+
+# generated icons (regenerated from app-icon.png by `npm run icons`)
+src-tauri/icons/
+
+# build artifacts
+dist/
+# locally-built installers (these ship via GitHub Releases, not git)
+installers/
+
+# os
+.DS_Store
+Thumbs.db

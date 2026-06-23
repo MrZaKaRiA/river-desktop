@@ -1,0 +1,17 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="RIVER">
+  <!-- Source for the desktop app icon. Export to a 1024×1024 PNG named
+       app-icon.png (the build's `tauri icon` step generates every platform
+       size from it). Monochrome, brand-consistent: dark zinc rounded square +
+       the white "RIVER" wordmark over the brand's river wave.
+       textLength pins the wordmark width so it renders identically regardless
+       of which sans-serif font the rasterizer falls back to. -->
+  <rect width="512" height="512" rx="112" fill="#18181B"/>
+  <text x="256" y="244" text-anchor="middle" dominant-baseline="middle"
+        font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="120" font-weight="800" letter-spacing="-3"
+        textLength="372" lengthAdjust="spacingAndGlyphs" fill="#FAFAFA">RIVER</text>
+  <path d="M104 340 C 168 308, 232 372, 296 340 S 408 308, 408 340"
+        fill="none" stroke="#FAFAFA" stroke-width="16" stroke-linecap="round" opacity="0.92"/>
+  <path d="M104 386 C 168 354, 232 418, 296 386 S 408 354, 408 386"
+        fill="none" stroke="#FAFAFA" stroke-width="16" stroke-linecap="round" opacity="0.5"/>
+</svg>

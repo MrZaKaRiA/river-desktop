@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RIVER ERP — Launcher</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="launcher">
+      <header class="brand">
+        <div class="logo" id="logo">
+          <img id="site-icon" alt="" hidden />
+          <span id="logo-text">R</span>
+        </div>
+        <h1>RIVER ERP</h1>
+        <p class="tagline">Open your RIVER instance in a native window. You sign in (email, password &amp; 2FA) inside, just like a browser.</p>
+      </header>
+
+      <form id="launch-form" autocomplete="off">
+        <label>
+          <span>Instance URL <em>*</em></span>
+          <input id="url" type="url" inputmode="url" placeholder="https://erp.your-company.com" required />
+        </label>
+
+        <details class="creds">
+          <summary>Optional: pre-fill login (best-effort)</summary>
+          <p class="hint">If filled, your email + password are typed into the login form for you. You still complete the 2FA step yourself. Credentials are kept on this device only.</p>
+          <label>
+            <span>Email</span>
+            <input id="username" type="text" autocomplete="off" placeholder="you@company.com" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input id="password" type="password" autocomplete="off" placeholder="••••••••" />
+          </label>
+          <label class="row">
+            <input id="remember" type="checkbox" />
+            <span>Remember email + password on this device</span>
+          </label>
+        </details>
+
+        <button type="submit" class="open-btn">Open RIVER</button>
+        <p id="error" class="error" role="alert"></p>
+      </form>
+
+      <section id="recent-wrap" class="recent" hidden>
+        <h2>Recent</h2>
+        <ul id="recent-list"></ul>
+      </section>
+
+      <footer class="foot">
+        <span>2FA is always entered by you — never stored.</span>
+      </footer>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

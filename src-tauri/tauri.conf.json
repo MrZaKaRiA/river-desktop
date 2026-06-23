@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "RIVER ERP",
+  "version": "0.1.0",
+  "identifier": "com.mrzakaria.riverdesktop",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "launcher",
+        "title": "RIVER ERP — Launcher",
+        "width": 480,
+        "height": 680,
+        "minWidth": 400,
+        "minHeight": 540,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "category": "Business",
+    "shortDescription": "Native desktop launcher for RIVER ERP",
+    "longDescription": "Open your RIVER ERP instance in a focused native window and sign in (email + password + 2FA) inside, exactly like a browser — without the browser."
+  }
+}

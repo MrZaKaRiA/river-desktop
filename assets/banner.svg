@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 440" width="100%" role="img" aria-label="RIVER ERP — native desktop business OS hero banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141414"/>
+      <stop offset="0.55" stop-color="#18181B"/>
+      <stop offset="1" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="ambient" cx="0.82" cy="0.32" r="0.65">
+      <stop offset="0" stop-color="#27272A" stop-opacity="0.9"/>
+      <stop offset="0.6" stop-color="#18181B" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tileGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1F1F23"/>
+      <stop offset="1" stop-color="#0E0E10"/>
+    </linearGradient>
+    <linearGradient id="tileStroke" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F3F46" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#27272A" stop-opacity="0.2"/>
+    </linearGradient>
+    <linearGradient id="wordGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D4D4D8"/>
+    </linearGradient>
+    <radialGradient id="tileGlow" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#3F3F46" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#09090B" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="440" fill="url(#bgGrad)"/>
+  <rect width="1280" height="440" fill="url(#ambient)"/>
+
+  <!-- subtle ambient grid lines, right side -->
+  <g stroke="#FFFFFF" stroke-opacity="0.035">
+    <line x1="760" y1="40" x2="1280" y2="40"/>
+    <line x1="760" y1="140" x2="1280" y2="140"/>
+    <line x1="760" y1="240" x2="1280" y2="240"/>
+    <line x1="760" y1="340" x2="1280" y2="340"/>
+    <line x1="900" y1="0" x2="900" y2="440"/>
+    <line x1="1040" y1="0" x2="1040" y2="440"/>
+    <line x1="1180" y1="0" x2="1180" y2="440"/>
+  </g>
+
+  <!-- LEFT CONTENT -->
+  <g font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <!-- eyebrow -->
+    <text x="84" y="118" fill="#A1A1AA" font-size="15" font-weight="600" letter-spacing="4.5">NATIVE DESKTOP · MAC · WINDOWS · LINUX</text>
+    <line x1="86" y1="138" x2="206" y2="138" stroke="#52525B" stroke-width="1.5"/>
+
+    <!-- wordmark -->
+    <text x="80" y="244" fill="url(#wordGrad)" font-size="108" font-weight="800" letter-spacing="-3">RIVER<tspan fill="#A1A1AA" font-weight="700" dx="26">ERP</tspan></text>
+
+    <!-- tagline -->
+    <text x="84" y="312" fill="#E4E4E7" font-size="24" font-weight="500" letter-spacing="0.2">The all-in-one business OS for Morocco &amp; the EU —</text>
+    <text x="84" y="346" fill="#A1A1AA" font-size="24" font-weight="500" letter-spacing="0.2">one window, your whole company.</text>
+
+    <!-- small ledger of greys -->
+    <g fill="#71717A" font-size="13" font-weight="600" letter-spacing="2">
+      <text x="84" y="398">INVOICING</text>
+      <text x="210" y="398" fill="#3F3F46">·</text>
+      <text x="228" y="398">DGI E-INVOICE</text>
+      <text x="372" y="398" fill="#3F3F46">·</text>
+      <text x="390" y="398">PAYMENTS</text>
+      <text x="498" y="398" fill="#3F3F46">·</text>
+      <text x="516" y="398">REPORTING</text>
+    </g>
+  </g>
+
+  <!-- RIGHT BRAND MARK TILE -->
+  <g>
+    <ellipse cx="1018" cy="216" rx="220" ry="180" fill="url(#tileGlow)" filter="url(#soft)"/>
+    <!-- ambient floating tiles behind -->
+    <rect x="864" y="92" width="48" height="48" rx="14" fill="#1F1F23" stroke="#3F3F46" stroke-opacity="0.4"/>
+    <rect x="1130" y="296" width="40" height="40" rx="12" fill="#1F1F23" stroke="#3F3F46" stroke-opacity="0.35"/>
+
+    <!-- main tile -->
+    <g transform="translate(916,108)">
+      <rect width="224" height="224" rx="50" fill="url(#tileGrad)"/>
+      <rect x="0.75" y="0.75" width="222.5" height="222.5" rx="49.25" fill="none" stroke="url(#tileStroke)" stroke-width="1.5"/>
+      <ellipse cx="112" cy="92" rx="86" ry="70" fill="url(#tileGlow)"/>
+      <!-- R -->
+      <text x="112" y="138" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="124" font-weight="800" fill="#FAFAFA" letter-spacing="-2">R</text>
+      <!-- river wave: two stacked wavy strokes -->
+      <path d="M44 176 C 72 160, 100 192, 128 176 S 184 160, 200 176" fill="none" stroke="#FAFAFA" stroke-width="7" stroke-linecap="round"/>
+      <path d="M44 198 C 72 182, 100 214, 128 198 S 184 182, 200 198" fill="none" stroke="#A1A1AA" stroke-width="6" stroke-linecap="round" stroke-opacity="0.8"/>
+    </g>
+  </g>
+</svg>

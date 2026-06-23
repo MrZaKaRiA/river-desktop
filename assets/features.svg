@@ -1,0 +1,90 @@
+<svg viewBox="0 0 1280 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#141414"/>
+      <stop offset="0.55" stop-color="#101010"/>
+      <stop offset="1" stop-color="#09090B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.05" r="0.9">
+      <stop offset="0" stop-color="#2A2A2E" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0F0F11" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="markFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#232327"/>
+      <stop offset="1" stop-color="#161618"/>
+    </linearGradient>
+    <linearGradient id="icon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FAFAFA"/>
+      <stop offset="1" stop-color="#D8D8DC"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3F3F46" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#3F3F46" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#3F3F46" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1280" height="320" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1280" height="320" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="1279" height="319" fill="none" stroke="#27272A" stroke-width="1"/>
+
+  <!-- column dividers -->
+  <rect x="320" y="64" width="1" height="192" fill="url(#rule)"/>
+  <rect x="640" y="64" width="1" height="192" fill="url(#rule)"/>
+  <rect x="960" y="64" width="1" height="192" fill="url(#rule)"/>
+
+  <!-- ===== COLUMN 1: All-in-one ERP ===== -->
+  <g>
+    <!-- brand mark: rounded square + R + river wave -->
+    <g transform="translate(160,86)">
+      <rect x="-30" y="-30" width="60" height="60" rx="15" fill="url(#markFill)" stroke="#3F3F46" stroke-width="1"/>
+      <text x="0" y="6" text-anchor="middle" font-size="34" font-weight="800" fill="#FAFAFA">R</text>
+      <path d="M-18 18 C -10 12, -2 24, 6 18 S 14 12, 18 18" fill="none" stroke="#FAFAFA" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <text x="160" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#FAFAFA" letter-spacing="0.2">All-in-one ERP</text>
+    <text x="160" y="216" text-anchor="middle" font-size="14.5" font-weight="400" fill="#A1A1AA">CRM, invoicing, POS</text>
+    <text x="160" y="236" text-anchor="middle" font-size="14.5" font-weight="400" fill="#71717A">and payroll in one place</text>
+  </g>
+
+  <!-- ===== COLUMN 2: Built for Morocco & EU ===== -->
+  <g>
+    <!-- globe icon -->
+    <g transform="translate(480,86)" fill="none" stroke="url(#icon)" stroke-width="2.4" stroke-linecap="round">
+      <circle cx="0" cy="0" r="27"/>
+      <path d="M-27 0 H 27"/>
+      <path d="M0 -27 V 27"/>
+      <path d="M0 -27 C -16 -14, -16 14, 0 27 C 16 14, 16 -14, 0 -27 Z"/>
+      <path d="M-23 -13 H 23"/>
+      <path d="M-23 13 H 23"/>
+    </g>
+    <text x="480" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#FAFAFA" letter-spacing="0.2">Built for Morocco &amp; EU</text>
+    <text x="480" y="216" text-anchor="middle" font-size="14.5" font-weight="400" fill="#A1A1AA">DGI e-invoicing, multi-currency,</text>
+    <text x="480" y="236" text-anchor="middle" font-size="14.5" font-weight="400" fill="#71717A">AR / FR / EN out of the box</text>
+  </g>
+
+  <!-- ===== COLUMN 3: Native desktop app ===== -->
+  <g>
+    <!-- monitor icon -->
+    <g transform="translate(800,86)" fill="none" stroke="url(#icon)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="-30" y="-26" width="60" height="42" rx="6"/>
+      <path d="M-26 6 H 26"/>
+      <path d="M-9 16 L -12 26 M 9 16 L 12 26 M -16 26 H 16"/>
+    </g>
+    <text x="800" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#FAFAFA" letter-spacing="0.2">Native desktop app</text>
+    <text x="800" y="216" text-anchor="middle" font-size="14.5" font-weight="400" fill="#A1A1AA">Tauri v2, about 5 MB.</text>
+    <text x="800" y="236" text-anchor="middle" font-size="14.5" font-weight="400" fill="#71717A">Fast, light, not Electron</text>
+  </g>
+
+  <!-- ===== COLUMN 4: Private & self-hosted ===== -->
+  <g>
+    <!-- shield + check icon -->
+    <g transform="translate(1120,86)" fill="none" stroke="url(#icon)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 -29 L 25 -19 V 3 C 25 19, 13 27, 0 31 C -13 27, -25 19, -25 3 V -19 Z"/>
+      <path d="M-11 0 L -3 9 L 13 -10"/>
+    </g>
+    <text x="1120" y="186" text-anchor="middle" font-size="22" font-weight="700" fill="#FAFAFA" letter-spacing="0.2">Private &amp; self-hosted</text>
+    <text x="1120" y="216" text-anchor="middle" font-size="14.5" font-weight="400" fill="#A1A1AA">Your data, your server.</text>
+    <text x="1120" y="236" text-anchor="middle" font-size="14.5" font-weight="400" fill="#71717A">No lock-in, no middleman</text>
+  </g>
+</svg>
