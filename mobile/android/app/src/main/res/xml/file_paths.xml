@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the FileProvider may hand to other apps: files the shell wrote to
+     its own cache to share or print (PDFs, exports), and the camera plugin's
+     pictures. Nothing else of the phone's storage. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="shared" path="shared/" />
+    <cache-path name="my_cache_images" path="." />
+    <external-path name="my_images" path="." />
+</paths>

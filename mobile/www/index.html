@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>RIVER ERP</title>
+    <!--
+      The Android/iOS shell's own page (Capacitor webDir — nothing else of the
+      app is bundled). Nothing points at a fixed server: this page asks for
+      the RIVER address, the shell checks that a RIVER server answers there
+      (its /ready endpoint) and keeps it, and from then on the app opens that
+      server — its own login page does the user, password and 2FA.
+
+      The same page is shown when the saved server cannot be reached
+      (?state=unreachable&url=…), with « Réessayer » and « Changer d'adresse ».
+
+      It talks to the shell with rivershell:// links (see RiverShellPlugin):
+      they work here even where the Capacitor bridge is not injected.
+      Colours: the web app's neutrals (--bg-primary fallbacks in useTheme.js),
+      monochrome, light/dark from the system.
+    -->
+    <style>
+        :root {
+            --bg: #F9FAFB; --surface: #FFFFFF; --ink: #0A0A0B; --muted: #71717A;
+            --line: #E4E4E7; --danger: #B91C1C; --btn: #0A0A0B; --on-btn: #FFFFFF;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #050505; --surface: #111113; --ink: #FAFAFA; --muted: #A1A1AA;
+                --line: #27272A; --danger: #F87171; --btn: #FAFAFA; --on-btn: #0A0A0B;
+            }
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: var(--bg); color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            /* The web app's own rule (resources/css/app.css --safe-*): Capacitor's
+               SystemBars injects --safe-area-inset-* on the WebViews where
+               env() reads 0, so those come first; env() covers iOS. */
+            --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+            --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+            --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+            --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+            padding: max(24px, var(--safe-top)) max(20px, var(--safe-right))
+                     max(24px, var(--safe-bottom)) max(20px, var(--safe-left));
+            min-height: 100dvh;
+        }
+        main { width: 100%; max-width: 420px; }
+        .wordmark { font-weight: 900; font-size: 34px; letter-spacing: -0.045em; margin: 0 0 28px; }
+        .wordmark span { font-weight: 700; color: var(--muted); letter-spacing: 0; margin-inline-start: 8px; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+        h1 { font-size: 17px; margin: 0 0 6px; }
+        p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+        label { display: block; font-size: 13px; font-weight: 600; margin: 18px 0 6px; }
+        input {
+            width: 100%; height: 48px; padding: 0 14px; font-size: 16px;
+            border: 1px solid var(--line); border-radius: 10px;
+            background: var(--bg); color: var(--ink); outline: none;
+        }
+        input:focus-visible { border-color: var(--ink); }
+        button {
+            appearance: none; border: 1px solid var(--line); cursor: pointer;
+            height: 48px; width: 100%; border-radius: 10px; font-size: 15px; font-weight: 600;
+            background: var(--surface); color: var(--ink); margin-top: 10px;
+        }
+        button.primary { background: var(--btn); color: var(--on-btn); border-color: var(--btn); margin-top: 16px; }
+        button:disabled { opacity: .55; cursor: default; }
+        .error { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+        .hint { font-size: 12px; margin-top: 18px; }
+        [hidden] { display: none !important; }
+        [dir="rtl"] .wordmark { direction: ltr; text-align: right; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="wordmark">RIVER<span>ERP</span></div>
+
+        <form id="connect" class="card" novalidate>
+            <h1 data-t="title"></h1>
+            <p data-t="intro"></p>
+            <label for="url" data-t="label"></label>
+            <input id="url" name="url" type="url" inputmode="url" autocomplete="url"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+            <div class="error" id="error" role="alert"></div>
+            <button class="primary" type="submit" id="go" data-t="connect"></button>
+            <p class="hint" data-t="hint"></p>
+        </form>
+
+        <section id="unreachable" class="card" hidden>
+            <h1 data-t="down_title"></h1>
+            <p id="down_text"></p>
+            <button class="primary" type="button" id="retry" data-t="retry"></button>
+            <button type="button" id="change" data-t="change"></button>
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        var T = {
+            fr: {
+                title: 'Votre espace RIVER',
+                intro: "Saisissez l'adresse de votre RIVER. Vous vous connecterez ensuite avec votre identifiant, votre mot de passe et, si votre compte l'utilise, la validation en deux étapes.",
+                label: 'Adresse du serveur',
+                placeholder: 'erp.votre-societe.ma',
+                connect: 'Continuer',
+                checking: 'Vérification…',
+                hint: "Pour changer d'adresse plus tard : « Changer de serveur » sous la connexion, ou appui long sur l'icône RIVER ERP.",
+                invalid: 'Saisissez une adresse comme erp.votre-societe.ma (https uniquement).',
+                not_river: "Aucun serveur RIVER ne répond à cette adresse. Vérifiez-la et votre connexion.",
+                down_title: 'Serveur injoignable',
+                down_text: "{url} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.",
+                retry: 'Réessayer',
+                change: "Changer d'adresse"
+            },
+            en: {
+                title: 'Your RIVER workspace',
+                intro: "Enter your RIVER address. You will then sign in with your username, your password and, if your account uses it, two-step verification.",
+                label: 'Server address',
+                placeholder: 'erp.your-company.com',
+                connect: 'Continue',
+                checking: 'Checking…',
+                hint: 'To change the address later: “Change server” under the sign-in, or long-press the RIVER ERP icon.',
+                invalid: 'Enter an address such as erp.your-company.com (https only).',
+                not_river: 'No RIVER server answers at this address. Check it and your connection.',
+                down_title: 'Server unreachable',
+                down_text: '{url} is not answering. Check your internet connection, then try again.',
+                retry: 'Try again',
+                change: 'Change address'
+            },
+            ar: {
+                title: 'مساحة RIVER الخاصة بك',
+                intro: 'أدخل عنوان RIVER الخاص بك. ستسجّل الدخول بعد ذلك باسم المستخدم وكلمة المرور، وبالتحقق بخطوتين إن كان حسابك يستخدمه.',
+                label: 'عنوان الخادم',
+                placeholder: 'erp.your-company.ma',
+                connect: 'متابعة',
+                checking: 'جارٍ التحقق…',
+                hint: 'لتغيير العنوان لاحقًا: «تغيير الخادم» أسفل تسجيل الدخول، أو اضغط مطولًا على أيقونة RIVER ERP.',
+                invalid: 'أدخل عنوانًا مثل erp.your-company.ma (https فقط).',
+                not_river: 'لا يوجد خادم RIVER يجيب على هذا العنوان. تحقّق منه ومن اتصالك.',
+                down_title: 'تعذّر الوصول إلى الخادم',
+                down_text: '{url} لا يستجيب. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.',
+                retry: 'إعادة المحاولة',
+                change: 'تغيير العنوان'
+            }
+        };
+        var lang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+        if (!T[lang]) lang = 'fr';
+        var t = T[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+            el.textContent = t[el.getAttribute('data-t')];
+        });
+
+        var form = document.getElementById('connect');
+        var input = document.getElementById('url');
+        var go = document.getElementById('go');
+        var error = document.getElementById('error');
+        var LAST = 'river.shell.last-server';
+        input.placeholder = t.placeholder;
+        try { input.value = localStorage.getItem(LAST) || ''; } catch (e) { /* no storage */ }
+
+        function busy(on) {
+            go.disabled = on;
+            input.disabled = on;
+            go.textContent = on ? t.checking : t.connect;
+        }
+
+        // Called by the shell (RiverShellPlugin.connectFailed).
+        window.riverConnectFailed = function (reason) {
+            busy(false);
+            error.textContent = t[reason] || t.not_river;
+            input.focus();
+        };
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var v = input.value.trim().replace(/\/+$/, '');
+            if (!v || /^http:\/\//i.test(v) || !/\./.test(v)) {
+                window.riverConnectFailed('invalid');
+                return;
+            }
+            error.textContent = '';
+            try { localStorage.setItem(LAST, v); } catch (err) { /* no storage */ }
+            busy(true);
+            location.href = 'rivershell://connect?url=' + encodeURIComponent(v);
+        });
+
+        var params = new URLSearchParams(location.search);
+        if (params.get('state') === 'unreachable') {
+            form.hidden = true;
+            document.getElementById('unreachable').hidden = false;
+            var host = (params.get('url') || '').replace(/^https:\/\//, '');
+            document.getElementById('down_text').textContent = t.down_text.replace('{url}', host);
+            document.getElementById('retry').onclick = function () { location.href = 'rivershell://retry'; };
+            document.getElementById('change').onclick = function () { location.href = 'rivershell://change-server'; };
+        }
+
+        // The splash stays until this page is up (no bridge here = it times out by itself).
+        try { window.Capacitor && window.Capacitor.nativePromise && window.Capacitor.nativePromise('SplashScreen', 'hide', {}); } catch (e) { /* no bridge */ }
+    })();
+    </script>
+</body>
+</html>

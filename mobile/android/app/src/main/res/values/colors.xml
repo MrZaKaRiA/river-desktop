@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- RIVER ERP shell colours. Monochrome brand, no orange. The page colours
+     are the web app's own bg-primary fallbacks (resources/js/composables/
+     useTheme.js), so the splash hands over to the page without a flash. -->
+<resources>
+    <!-- Launcher icon: the og-image wordmark — white RIVER, grey ERP on near-black. -->
+    <color name="ic_launcher_background">#0A0A0B</color>
+    <color name="wordmark_ink">#FFFFFF</color>
+    <color name="wordmark_ink_muted">#A1A1AA</color>
+
+    <!-- Light theme page + splash. -->
+    <color name="shell_background">#F9FAFB</color>
+    <color name="wordmark_on_splash">#0A0A0B</color>
+    <color name="wordmark_on_splash_muted">#71717A</color>
+
+    <!-- Notification accent: neutral ink, replaced by the wallpaper's accent on Android 12+. -->
+    <color name="notification_accent">#18181B</color>
+
+    <!-- Home-screen widgets (RiverWidgetProvider, QuickActionsWidgetProvider):
+         brand neutrals here, the wallpaper's (Material You) on Android 12+. -->
+    <color name="widget_surface">#FFFFFF</color>
+    <color name="widget_tile">#F4F4F5</color>
+    <color name="widget_ink">#0A0A0B</color>
+    <color name="widget_muted">#71717A</color>
+    <color name="widget_danger">#B91C1C</color>
+    <color name="widget_warning">#B45309</color>
+    <color name="widget_success">#15803D</color>
+</resources>

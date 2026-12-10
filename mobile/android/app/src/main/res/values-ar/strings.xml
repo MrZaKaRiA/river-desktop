@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_name">الإشعارات</string>
+    <string name="notification_channel_desc">تنبيهات من مساحة RIVER الخاصة بك</string>
+    <string name="download_done">حُفظ في التنزيلات: %1$s</string>
+    <string name="download_started">جارٍ تنزيل %1$s</string>
+    <string name="share_chooser">مشاركة</string>
+    <string name="no_app_for_link">لا يوجد تطبيق على هذا الهاتف يمكنه فتح هذا الرابط.</string>
+    <string name="shortcut_change_server">تغيير الخادم</string>
+    <string name="shortcut_change_server_long">تغيير خادم RIVER</string>
+    <string name="widget_data_label">RIVER</string>
+    <string name="widget_data_desc">عناصر RIVER التي تختارها، مع رسوم بيانية: الخزينة، رقم معاملات الشهر، مداخيل 30 يوماً، الفواتير غير المؤداة، المهام…</string>
+    <string name="widget_actions_label">إجراءات RIVER السريعة</string>
+    <string name="widget_actions_desc">اختصاراتك في RIVER: فاتورة جديدة، عرض سعر جديد، مصروف، بحث…</string>
+    <string name="widget_loading">جارٍ التحميل…</string>
+    <string name="widget_refresh">تحديث</string>
+    <string name="widget_updated">آخر تحديث %1$s</string>
+    <string name="widget_no_server">افتح RIVER ERP وسجّل الدخول لاستخدام هذه الأداة.</string>
+    <string name="widget_signed_out">انتهت الجلسة — افتح RIVER ERP لتسجيل الدخول من جديد.</string>
+    <string name="widget_refused">غير متاح لدورك.</string>
+    <string name="widget_offline">غير متصل — تُعرض آخر الأرقام.</string>
+    <string name="widget_actions_empty">افتح RIVER ERP مرة واحدة لتحميل اختصاراتك.</string>
+    <string name="widget_config_title">اختر أداة</string>
+    <string name="widget_config_loading">جارٍ تحميل الأدوات المتاحة…</string>
+    <string name="widget_config_open">افتح RIVER ERP</string>
+    <string name="widget_config_none">لا توجد أداة متاحة لك بعد.</string>
+    <string name="widget_config_hint">اختر عنصراً أو أكثر — تظهر بالترتيب الذي تختارها به.</string>
+    <string name="widget_config_done">إضافة إلى الأداة</string>
+    <string name="widget_config_pick_one">اختر عنصراً واحداً على الأقل.</string>
+    <string name="widget_server_outdated">خادم RIVER الخاص بك لا يوفر الأدوات بعد — حدّثه إلى آخر إصدار.</string>
+    <string name="widget_agenda_label">RIVER · الأجندة</string>
+    <string name="widget_agenda_desc">الأيام السبعة القادمة من تخطيط RIVER: المهام، المشاريع، الآجال، الغيابات، الشيكات.</string>
+    <string name="widget_tasks_label">RIVER · المهام</string>
+    <string name="widget_tasks_desc">مهامك المفتوحة، المتأخرة أولاً.</string>
+    <string name="widget_due_label">RIVER · الآجال</string>
+    <string name="widget_due_desc">فواتير للتحصيل وعروض أسعار ستنتهي قريباً.</string>
+    <string name="widget_revenue_label">RIVER · المداخيل</string>
+    <string name="widget_revenue_desc">رقم معاملات الشهر ومداخيل 30 يوماً، برسوم بيانية.</string>
+    <string name="widget_treasury_label">RIVER · الخزينة</string>
+    <string name="widget_treasury_desc">الرصيد الموحد لحساباتك البنكية والصناديق، مع رسمه البياني.</string>
+</resources>

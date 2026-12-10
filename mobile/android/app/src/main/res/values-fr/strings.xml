@@ -1,0 +1,41 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="notification_channel_name">Notifications</string>
+    <string name="notification_channel_desc">Alertes de votre espace RIVER</string>
+    <string name="download_done">Enregistré dans Téléchargements : %1$s</string>
+    <string name="download_started">Téléchargement de %1$s</string>
+    <string name="share_chooser">Partager</string>
+    <string name="no_app_for_link">Aucune application de ce téléphone ne sait ouvrir ce lien.</string>
+    <string name="shortcut_change_server">Changer de serveur</string>
+    <string name="shortcut_change_server_long">Changer de serveur RIVER</string>
+    <string name="widget_data_label">RIVER</string>
+    <string name="widget_data_desc">Les blocs RIVER de votre choix, avec graphiques : trésorerie, CA du mois, revenus sur 30 jours, impayés, tâches…</string>
+    <string name="widget_actions_label">Actions rapides RIVER</string>
+    <string name="widget_actions_desc">Vos raccourcis RIVER : nouvelle facture, nouveau devis, dépense, recherche…</string>
+    <string name="widget_loading">Chargement…</string>
+    <string name="widget_refresh">Actualiser</string>
+    <string name="widget_updated">Mis à jour à %1$s</string>
+    <string name="widget_no_server">Ouvrez RIVER ERP et connectez-vous pour utiliser ce widget.</string>
+    <string name="widget_signed_out">Session terminée — ouvrez RIVER ERP pour vous reconnecter.</string>
+    <string name="widget_refused">Non disponible pour votre rôle.</string>
+    <string name="widget_offline">Hors ligne — derniers chiffres affichés.</string>
+    <string name="widget_actions_empty">Ouvrez RIVER ERP une fois pour charger vos raccourcis.</string>
+    <string name="widget_config_title">Choisir un widget</string>
+    <string name="widget_config_loading">Chargement des widgets disponibles…</string>
+    <string name="widget_config_open">Ouvrir RIVER ERP</string>
+    <string name="widget_config_none">Aucun widget ne vous est encore disponible.</string>
+    <string name="widget_config_hint">Cochez un ou plusieurs blocs — ils s\'affichent dans l\'ordre où vous les cochez.</string>
+    <string name="widget_config_done">Ajouter au widget</string>
+    <string name="widget_config_pick_one">Cochez au moins un bloc.</string>
+    <string name="widget_server_outdated">Votre serveur RIVER ne propose pas encore les widgets — mettez-le à jour vers la dernière version.</string>
+    <string name="widget_agenda_label">RIVER · Agenda</string>
+    <string name="widget_agenda_desc">Les 7 prochains jours de votre planning RIVER : tâches, projets, échéances, absences, chèques.</string>
+    <string name="widget_tasks_label">RIVER · Tâches</string>
+    <string name="widget_tasks_desc">Vos tâches ouvertes, les retards en premier.</string>
+    <string name="widget_due_label">RIVER · Échéances</string>
+    <string name="widget_due_desc">Factures à encaisser et devis qui expirent bientôt.</string>
+    <string name="widget_revenue_label">RIVER · Revenus</string>
+    <string name="widget_revenue_desc">Le CA du mois et les revenus sur 30 jours, en graphiques.</string>
+    <string name="widget_treasury_label">RIVER · Trésorerie</string>
+    <string name="widget_treasury_desc">Solde consolidé de vos banques et caisses, avec son graphique.</string>
+</resources>

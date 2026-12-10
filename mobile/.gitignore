@@ -1,0 +1,14 @@
+node_modules/
+dist/
+android/app/src/main/assets/public
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/local.properties
+ios/build/
+ios/Config/Local.xcconfig
+ios/**/xcuserdata/
+*.jks
+*.keystore
+keystore.properties
+*.mobileprovision
+*.p12

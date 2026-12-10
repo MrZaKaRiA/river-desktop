@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Configurable: placing it asks which RIVER blocks to show (one or more,
+     in order); long-press → reconfigure changes them. Several can sit side by
+     side, each its own. Placed 4×3 so a few blocks show at once. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="ma.river.erp.RiverWidgetConfigActivity"
+    android:description="@string/widget_data_desc"
+    android:initialLayout="@layout/widget_data"
+    android:minWidth="250dp"
+    android:minHeight="180dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="80dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />
