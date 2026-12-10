@@ -1,0 +1,20 @@
+/* RIVER — phrases Siri, français.
+   La clé est la phrase anglaise écrite dans RiverAppShortcuts.swift ; la
+   valeur est ce que l'utilisateur dit réellement. Le jeton
+   ${applicationName} doit rester présent dans CHAQUE phrase, sinon le
+   système l'ignore purement et simplement. */
+
+"Create a document in ${applicationName}" = "Créer un document dans ${applicationName}";
+"New quote in ${applicationName}" = "Nouveau devis dans ${applicationName}";
+"New invoice in ${applicationName}" = "Nouvelle facture dans ${applicationName}";
+"Bill with ${applicationName}" = "Facturer avec ${applicationName}";
+"Ask ${applicationName}" = "Demander à ${applicationName}";
+"Ask ${applicationName} a question" = "Poser une question à ${applicationName}";
+"Last document number in ${applicationName}" = "Dernier numéro dans ${applicationName}";
+"Give me the number from ${applicationName}" = "Donne-moi le numéro de ${applicationName}";
+"Invoice status in ${applicationName}" = "État d'une facture dans ${applicationName}";
+"Check an invoice in ${applicationName}" = "Vérifier une facture dans ${applicationName}";
+"Quote a customer in ${applicationName}" = "Faire un devis client dans ${applicationName}";
+"Invoice a customer in ${applicationName}" = "Facturer un client dans ${applicationName}";
+"Is ${applicationName} connected" = "${applicationName} est-il connecté";
+"Check ${applicationName} connection" = "Vérifier la connexion ${applicationName}";

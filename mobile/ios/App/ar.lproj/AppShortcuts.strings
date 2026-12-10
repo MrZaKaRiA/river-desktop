@@ -1,0 +1,19 @@
+/* RIVER — عبارات Siri بالعربية.
+   المفتاح هو العبارة الإنجليزية الموجودة في RiverAppShortcuts.swift،
+   والقيمة هي ما ينطقه المستخدم فعلياً. يجب أن يبقى الرمز
+   ${applicationName} داخل كل عبارة، وإلا تجاهلها النظام تماماً. */
+
+"Create a document in ${applicationName}" = "أنشئ مستنداً في ${applicationName}";
+"New quote in ${applicationName}" = "عرض سعر جديد في ${applicationName}";
+"New invoice in ${applicationName}" = "فاتورة جديدة في ${applicationName}";
+"Bill with ${applicationName}" = "افوتر باستخدام ${applicationName}";
+"Ask ${applicationName}" = "اسأل ${applicationName}";
+"Ask ${applicationName} a question" = "اطرح سؤالاً على ${applicationName}";
+"Last document number in ${applicationName}" = "آخر رقم مستند في ${applicationName}";
+"Give me the number from ${applicationName}" = "أعطني الرقم من ${applicationName}";
+"Invoice status in ${applicationName}" = "حالة فاتورة في ${applicationName}";
+"Check an invoice in ${applicationName}" = "تحقق من فاتورة في ${applicationName}";
+"Quote a customer in ${applicationName}" = "اعمل عرض سعر لعميل في ${applicationName}";
+"Invoice a customer in ${applicationName}" = "افوتر عميلاً في ${applicationName}";
+"Is ${applicationName} connected" = "هل ${applicationName} متصل";
+"Check ${applicationName} connection" = "تحقق من اتصال ${applicationName}";

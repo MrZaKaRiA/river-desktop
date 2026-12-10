@@ -1,0 +1,19 @@
+/* RIVER — Siri phrases, English.
+   Keys are the phrases written in RiverAppShortcuts.swift. Every phrase,
+   in every language, must keep the ${applicationName} token: a phrase
+   without it is dropped by the system and simply never matches. */
+
+"Create a document in ${applicationName}" = "Create a document in ${applicationName}";
+"New quote in ${applicationName}" = "New quote in ${applicationName}";
+"New invoice in ${applicationName}" = "New invoice in ${applicationName}";
+"Bill with ${applicationName}" = "Bill with ${applicationName}";
+"Ask ${applicationName}" = "Ask ${applicationName}";
+"Ask ${applicationName} a question" = "Ask ${applicationName} a question";
+"Last document number in ${applicationName}" = "Last document number in ${applicationName}";
+"Give me the number from ${applicationName}" = "Give me the number from ${applicationName}";
+"Invoice status in ${applicationName}" = "Invoice status in ${applicationName}";
+"Check an invoice in ${applicationName}" = "Check an invoice in ${applicationName}";
+"Quote a customer in ${applicationName}" = "Quote a customer in ${applicationName}";
+"Invoice a customer in ${applicationName}" = "Invoice a customer in ${applicationName}";
+"Is ${applicationName} connected" = "Is ${applicationName} connected";
+"Check ${applicationName} connection" = "Check ${applicationName} connection";

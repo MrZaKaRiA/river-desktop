@@ -1,0 +1,15 @@
+// RIVER ERP for iOS — shared build settings (both targets).
+//
+// Signing: put your team in Config/Local.xcconfig (not committed):
+//     DEVELOPMENT_TEAM = ABCDE12345
+//     // optional, if « ma.river.erp » is taken on your team:
+//     // RIVER_BUNDLE_ID = com.yourname.rivererp
+// or pick the team in Xcode › Signing & Capabilities.
+
+RIVER_BUNDLE_ID = ma.river.erp
+MARKETING_VERSION = 1.1
+// build-ios.sh sets the build number with the Android rule (days since
+// 2026-01-01 × 100 + UTC hour), so both phones show the same build.
+CURRENT_PROJECT_VERSION = 1
+
+#include? "Local.xcconfig"

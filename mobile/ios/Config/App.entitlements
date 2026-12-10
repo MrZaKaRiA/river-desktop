@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- The app and its widgets share the server, the session and the last
+	     figures through this Keychain group (Shared/SharedStore.swift). It
+	     works with every signing team, free ones included. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)$(RIVER_BUNDLE_ID).shared</string>
+	</array>
+</dict>
+</plist>
