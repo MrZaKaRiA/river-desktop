@@ -66,7 +66,7 @@ enum RiverAPI {
         case outdated
     }
 
-    private final class NoRedirect: NSObject, URLSessionTaskDelegate {
+    final class NoRedirect: NSObject, URLSessionTaskDelegate {
         func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                         newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
             completionHandler(nil)
@@ -82,21 +82,51 @@ enum RiverAPI {
         return URLSession(configuration: c, delegate: NoRedirect(), delegateQueue: nil)
     }()
 
-    static func get<T: Decodable>(_ path: String, as type: T.Type) async -> Result<T, Failure> {
-        guard let origin = SharedStore.server, let url = URL(string: origin + "/api" + path) else { return .failure(.noServer) }
+    /// A request to `path` (from the server root, e.g. « /api/voice/ask »)
+    /// made the way the page makes it: the saved session cookie, the RIVER
+    /// origin (Sanctum's stateful SPA check), the XSRF token from that cookie
+    /// (needed for anything but GET), the company and language the page last
+    /// showed. Used by the widgets and by Siri's App Intents.
+    static func sessionRequest(_ path: String, method: String = "GET") -> Result<URLRequest, Failure> {
+        guard let origin = SharedStore.server, let url = URL(string: origin + path) else { return .failure(.noServer) }
         guard let cookies = SharedStore.session?.cookieHeader, !cookies.isEmpty else { return .failure(.noSession) }
         var req = URLRequest(url: url)
+        req.httpMethod = method
         req.setValue(cookies, forHTTPHeaderField: "Cookie")
         req.setValue(origin + "/", forHTTPHeaderField: "Referer")
         req.setValue(origin, forHTTPHeaderField: "Origin")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
         req.setValue("XMLHttpRequest", forHTTPHeaderField: "X-Requested-With")
+        if let xsrf = cookie("XSRF-TOKEN", in: cookies) {
+            req.setValue(xsrf, forHTTPHeaderField: "X-XSRF-TOKEN")
+        }
         if let ctx = SharedStore.context {
             if !ctx.companyId.isEmpty { req.setValue(ctx.companyId, forHTTPHeaderField: "X-Company-Id") }
             if !ctx.locale.isEmpty {
                 req.setValue(ctx.locale, forHTTPHeaderField: "X-Locale")
                 req.setValue(ctx.locale, forHTTPHeaderField: "Accept-Language")
             }
+        }
+        return .success(req)
+    }
+
+    /// One cookie's value from a « a=1; b=2 » header, percent-decoded (Laravel
+    /// writes XSRF-TOKEN URL-encoded and expects it decoded in the header).
+    static func cookie(_ name: String, in header: String) -> String? {
+        for part in header.split(separator: ";") {
+            let pair = part.trimmingCharacters(in: .whitespaces)
+            guard pair.hasPrefix(name + "=") else { continue }
+            let raw = String(pair.dropFirst(name.count + 1))
+            return raw.removingPercentEncoding ?? raw
+        }
+        return nil
+    }
+
+    static func get<T: Decodable>(_ path: String, as type: T.Type) async -> Result<T, Failure> {
+        let req: URLRequest
+        switch sessionRequest("/api" + path) {
+        case .success(let r): req = r
+        case .failure(let f): return .failure(f)
         }
         guard let (data, resp) = try? await session.data(for: req), let http = resp as? HTTPURLResponse else {
             return .failure(.offline)

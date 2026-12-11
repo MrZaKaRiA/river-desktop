@@ -17,3 +17,5 @@
 "Invoice a customer in ${applicationName}" = "Invoice a customer in ${applicationName}";
 "Is ${applicationName} connected" = "Is ${applicationName} connected";
 "Check ${applicationName} connection" = "Check ${applicationName} connection";
+"Search in ${applicationName}" = "Search in ${applicationName}";
+"Open ${applicationName} search" = "Open ${applicationName} search";

@@ -196,6 +196,15 @@ final class ShellViewController: UIViewController {
         web.underPageBackgroundColor = UIColor(named: "ShellBackground")
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.keyboardDismissMode = .interactive
+        // iOS 26 draws a soft « scroll edge effect » (a blur/dim band) at the
+        // edges of every scroll view, there to keep system bars legible over
+        // scrolled content. RIVER's page draws its own bars and pads its own
+        // safe areas, so the band only darkened the bottom (and top) of every
+        // page: the page owns its edges.
+        for edge in [web.scrollView.topEdgeEffect, web.scrollView.bottomEdgeEffect,
+                     web.scrollView.leftEdgeEffect, web.scrollView.rightEdgeEffect] {
+            edge.isHidden = true
+        }
         web.pageZoom = Self.pageZoom(for: traitCollection.preferredContentSizeCategory)
         #if DEBUG
         web.isInspectable = true

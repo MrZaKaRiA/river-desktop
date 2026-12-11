@@ -98,6 +98,16 @@ struct RiverAppShortcuts: AppShortcutsProvider {
         )
 
         AppShortcut(
+            intent: OpenRiverSearchIntent(),
+            phrases: [
+                "Search in \(.applicationName)",
+                "Open \(.applicationName) search",
+            ],
+            shortTitle: "Search RIVER",
+            systemImageName: "magnifyingglass"
+        )
+
+        AppShortcut(
             intent: RiverSelfTestIntent(),
             phrases: [
                 "Is \(.applicationName) connected",

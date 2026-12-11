@@ -17,3 +17,5 @@
 "Invoice a customer in ${applicationName}" = "افوتر عميلاً في ${applicationName}";
 "Is ${applicationName} connected" = "هل ${applicationName} متصل";
 "Check ${applicationName} connection" = "تحقق من اتصال ${applicationName}";
+"Search in ${applicationName}" = "ابحث في ${applicationName}";
+"Open ${applicationName} search" = "افتح البحث في ${applicationName}";

@@ -48,7 +48,7 @@ struct RiverBlocksIntent: WidgetConfigurationIntent {
     static let description = IntentDescription("Tick one or more blocks — they show in the order you tick them.")
 
     @Parameter(title: "Blocks", size: [
-        .systemSmall: 1, .systemMedium: 2, .systemLarge: 3, .systemExtraLarge: 4,
+        .systemSmall: 1, .systemMedium: 2, .systemLarge: 4, .systemExtraLarge: 4,
         .accessoryRectangular: 1, .accessoryCircular: 1, .accessoryInline: 1,
     ])
     var blocks: [RiverBlockEntity]?

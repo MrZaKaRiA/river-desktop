@@ -18,3 +18,5 @@
 "Invoice a customer in ${applicationName}" = "Facturer un client dans ${applicationName}";
 "Is ${applicationName} connected" = "${applicationName} est-il connecté";
 "Check ${applicationName} connection" = "Vérifier la connexion ${applicationName}";
+"Search in ${applicationName}" = "Rechercher dans ${applicationName}";
+"Open ${applicationName} search" = "Ouvrir la recherche de ${applicationName}";

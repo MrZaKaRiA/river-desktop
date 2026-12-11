@@ -1,725 +1,1504 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Your RIVER workspace": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre espace RIVER"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "مساحة RIVER الخاصة بك"
-          }
-        }
-      }
+    "%@": {
+      "shouldTranslate": false
     },
-    "Enter your RIVER address. You will then sign in with your username, your password and, if your account uses it, two-step verification.": {
+    "%@ %@": {
       "localizations": {
-        "fr": {
+        "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez l'adresse de votre RIVER. Vous vous connecterez ensuite avec votre identifiant, votre mot de passe et, si votre compte l'utilise, la validation en deux étapes."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل عنوان RIVER الخاص بك. ستسجّل الدخول بعد ذلك باسم المستخدم وكلمة المرور، وبالتحقق بخطوتين إن كان حسابك يستخدمه."
+            "state": "new",
+            "value": "%1$@ %2$@"
           }
         }
-      }
-    },
-    "Server address": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse du serveur"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عنوان الخادم"
-          }
-        }
-      }
-    },
-    "Continue": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Continuer"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "متابعة"
-          }
-        }
-      }
-    },
-    "Checking…": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérification…"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "جارٍ التحقق…"
-          }
-        }
-      }
-    },
-    "To change the address later: “Change server” under the sign-in, or touch and hold the RIVER ERP icon.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour changer d'adresse plus tard : « Changer de serveur » sous la connexion, ou appui long sur l'icône RIVER ERP."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لتغيير العنوان لاحقًا: «تغيير الخادم» أسفل تسجيل الدخول، أو اضغط مطولًا على أيقونة RIVER ERP."
-          }
-        }
-      }
-    },
-    "Enter an address such as erp.your-company.com (https only).": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saisissez une adresse comme erp.votre-societe.ma (https uniquement)."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "أدخل عنوانًا مثل erp.your-company.ma (https فقط)."
-          }
-        }
-      }
-    },
-    "No RIVER server answers at this address. Check it and your connection.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucun serveur RIVER ne répond à cette adresse. Vérifiez-la et votre connexion."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "لا يوجد خادم RIVER يجيب على هذا العنوان. تحقّق منه ومن اتصالك."
-          }
-        }
-      }
-    },
-    "Server unreachable": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveur injoignable"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تعذّر الوصول إلى الخادم"
-          }
-        }
-      }
+      },
+      "shouldTranslate": false
     },
     "%@ is not answering. Check your internet connection, then try again.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ ne répond pas. Vérifiez votre connexion Internet, puis réessayez."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ لا يستجيب. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة."
           }
-        }
-      }
-    },
-    "Try again": {
-      "localizations": {
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "إعادة المحاولة"
+            "value": "%@ ne répond pas. Vérifiez votre connexion Internet, puis réessayez."
           }
         }
       }
     },
-    "Change address": {
+    "%@ · %@": {
       "localizations": {
-        "fr": {
+        "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "Changer d'adresse"
+            "state": "new",
+            "value": "%1$@ · %2$@"
           }
-        },
+        }
+      },
+      "shouldTranslate": false
+    },
+    "Amount": {
+      "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تغيير العنوان"
+            "value": "المبلغ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Montant"
           }
         }
       }
     },
-    "OK": {
+    "Ask RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "حسنًا"
+            "value": "اسأل RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander à RIVER"
           }
         }
       }
     },
-    "Cancel": {
+    "Ask RIVER ${question}": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Annuler"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إلغاء"
+            "value": "اسأل RIVER ${question}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander à RIVER ${question}"
           }
         }
       }
     },
-    "Search RIVER": {
+    "Ask RIVER a question about the business and hear the answer.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rechercher dans RIVER"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "البحث في RIVER"
+            "value": "اطرح على RIVER سؤالاً عن النشاط واستمع إلى الجواب."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posez une question à RIVER sur l'activité et écoutez la réponse."
           }
         }
       }
     },
-    "Opens RIVER ERP on its search: pages, documents, contacts and actions.": {
+    "Ask a question": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvre RIVER ERP sur sa recherche : pages, documents, contacts et actions."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يفتح RIVER ERP على البحث: الصفحات والمستندات وجهات الاتصال والإجراءات."
+            "value": "طرح سؤال"
           }
-        }
-      }
-    },
-    "Open RIVER ERP": {
-      "localizations": {
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouvrir RIVER ERP"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "افتح RIVER ERP"
-          }
-        }
-      }
-    },
-    "Refresh RIVER widgets": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualiser les widgets RIVER"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحديث أدوات RIVER"
-          }
-        }
-      }
-    },
-    "Refresh": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actualiser"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تحديث"
-          }
-        }
-      }
-    },
-    "RIVER block": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloc RIVER"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "عنصر RIVER"
-          }
-        }
-      }
-    },
-    "Choose blocks": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir les blocs"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر العناصر"
+            "value": "Poser une question"
           }
         }
       }
     },
     "Blocks": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Blocs"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "العناصر"
           }
-        }
-      }
-    },
-    "Tick one or more blocks — they show in the order you tick them.": {
-      "localizations": {
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cochez un ou plusieurs blocs — ils s'affichent dans l'ordre où vous les cochez."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "اختر عنصراً أو أكثر — تظهر بالترتيب الذي تختارها به."
+            "value": "Blocs"
           }
         }
       }
     },
-    "Offline — last figures shown.": {
+    "Cancel": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hors ligne — derniers chiffres affichés."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غير متصل — تُعرض آخر الأرقام."
+            "value": "إلغاء"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
           }
         }
       }
     },
-    "Session ended — open RIVER ERP to sign in again.": {
+    "Change address": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Session terminée — ouvrez RIVER ERP pour vous reconnecter."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "انتهت الجلسة — افتح RIVER ERP لتسجيل الدخول من جديد."
+            "value": "تغيير العنوان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changer d'adresse"
           }
         }
       }
     },
-    "Your RIVER server does not offer widgets yet — update it to the latest version.": {
+    "Check RIVER is connected": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre serveur RIVER ne propose pas encore les widgets — mettez-le à jour vers la dernière version."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "خادم RIVER الخاص بك لا يوفر الأدوات بعد — حدّثه إلى آخر إصدار."
+            "value": "التحقق من اتصال RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier que RIVER est connecté"
           }
         }
       }
     },
-    "Open RIVER ERP and sign in to use this widget.": {
+    "Checking…": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez RIVER ERP et connectez-vous pour utiliser ce widget."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح RIVER ERP وسجّل الدخول لاستخدام هذه الأداة."
+            "value": "جارٍ التحقق…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
           }
         }
       }
     },
-    "Not available for your role.": {
+    "Choose blocks": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non disponible pour votre rôle."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غير متاح لدورك."
+            "value": "اختر العناصر"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir les blocs"
           }
         }
       }
     },
-    "Touch and hold, then Edit Widget to choose its blocks.": {
+    "City": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appui long, puis Modifier le widget pour choisir ses blocs."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اضغط مطولًا ثم «تعديل الأداة» لاختيار عناصرها."
+            "value": "المدينة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ville"
           }
         }
       }
     },
-    "Updated %@": {
+    "Continue": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mis à jour à %@"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "آخر تحديث %@"
+            "value": "متابعة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
           }
         }
       }
     },
-    "Your choice of RIVER blocks, with charts: cash, monthly revenue, 30-day income, unpaid invoices, tasks…": {
+    "Create ${request} in RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les blocs RIVER de votre choix, avec graphiques : trésorerie, CA du mois, revenus sur 30 jours, impayés, tâches…"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "عناصر RIVER التي تختارها، مع رسوم بيانية: الخزينة، رقم معاملات الشهر، مداخيل 30 يوماً، الفواتير غير المؤداة، المهام…"
+            "value": "إنشاء ${request} في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer ${request} dans RIVER"
           }
         }
       }
     },
-    "RIVER quick actions": {
+    "Create a quote for ${customer} — ${what}, ${amount}": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Actions rapides RIVER"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إجراءات RIVER السريعة"
+            "value": "إنشاء عرض سعر لـ ${customer} — ${what}، ${amount}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un devis pour ${customer} — ${what}, ${amount}"
           }
         }
       }
     },
-    "Your RIVER shortcuts: new invoice, new quote, expense, search…": {
+    "Create a quote in RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos raccourcis RIVER : nouvelle facture, nouveau devis, dépense, recherche…"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "اختصاراتك في RIVER: فاتورة جديدة، عرض سعر جديد، مصروف، بحث…"
+            "value": "إنشاء عرض سعر في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un devis dans RIVER"
           }
         }
       }
     },
-    "Open RIVER ERP once to load your shortcuts.": {
+    "Create a quote or invoice in RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrez RIVER ERP une fois pour charger vos raccourcis."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "افتح RIVER ERP مرة واحدة لتحميل اختصاراتك."
+            "value": "إنشاء عرض سعر أو فاتورة في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer un devis ou une facture dans RIVER"
           }
         }
       }
     },
-    "RIVER · Agenda": {
+    "Create an invoice for ${customer} — ${what}, ${amount}": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER · Agenda"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "RIVER · الأجندة"
+            "value": "إنشاء فاتورة لـ ${customer} — ${what}، ${amount}"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une facture pour ${customer} — ${what}, ${amount}"
           }
         }
       }
     },
-    "The next 7 days from your RIVER planning: tasks, projects, due dates, absences, cheques.": {
+    "Create an invoice in RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les 7 prochains jours de votre planning RIVER : tâches, projets, échéances, absences, chèques."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الأيام السبعة القادمة من تخطيط RIVER: المهام، المشاريع، الآجال، الغيابات، الشيكات."
+            "value": "إنشاء فاتورة في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Créer une facture dans RIVER"
           }
         }
       }
     },
-    "RIVER · Tasks": {
+    "Customer": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER · Tâches"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "RIVER · المهام"
+            "value": "العميل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Client"
           }
         }
       }
     },
-    "Your open tasks, the late ones first.": {
+    "Enter an address such as erp.your-company.com (https only).": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vos tâches ouvertes, les retards en premier."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مهامك المفتوحة، المتأخرة أولاً."
+            "value": "أدخل عنوانًا مثل erp.your-company.ma (https فقط)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez une adresse comme erp.votre-societe.ma (https uniquement)."
           }
         }
       }
     },
-    "RIVER · Due dates": {
+    "Enter your RIVER address. You will then sign in with your username, your password and, if your account uses it, two-step verification.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER · Échéances"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "RIVER · الآجال"
+            "value": "أدخل عنوان RIVER الخاص بك. ستسجّل الدخول بعد ذلك باسم المستخدم وكلمة المرور، وبالتحقق بخطوتين إن كان حسابك يستخدمه."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saisissez l'adresse de votre RIVER. Vous vous connecterez ensuite avec votre identifiant, votre mot de passe et, si votre compte l'utilise, la validation en deux étapes."
+          }
+        }
+      }
+    },
+    "Hear the number and total of the last document created by voice.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استمع إلى رقم ومجموع آخر وثيقة أُنشئت بالصوت."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez le numéro et le total du dernier document créé à la voix."
+          }
+        }
+      }
+    },
+    "Hear where a customer's invoice stands and what is still owed.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استمع إلى حالة فاتورة العميل وما تبقى مستحقاً."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez où en est la facture d'un client et ce qui reste dû."
+          }
+        }
+      }
+    },
+    "Hear who this phone is signed in as, and for which company.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استمع إلى الحساب المتصل على هذا الهاتف، ولأي شركة."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoutez sous quel compte ce téléphone est connecté, et pour quelle société."
+          }
+        }
+      }
+    },
+    "How much?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "كم المبلغ؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Combien ?"
+          }
+        }
+      }
+    },
+    "Invoice a customer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فوترة عميل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facturer un client"
+          }
+        }
+      }
+    },
+    "Invoice status for ${customer} in RIVER": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالة فاتورة ${customer} في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État de la facture de ${customer} dans RIVER"
+          }
+        }
+      }
+    },
+    "Invoice status in RIVER": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالة فاتورة في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État d'une facture dans RIVER"
           }
         }
       }
     },
     "Invoices to collect and quotes about to expire.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Factures à encaisser et devis qui expirent bientôt."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "فواتير للتحصيل وعروض أسعار ستنتهي قريباً."
           }
-        }
-      }
-    },
-    "RIVER · Revenue": {
-      "localizations": {
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "RIVER · Revenus"
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER · المداخيل"
+            "value": "Factures à encaisser et devis qui expirent bientôt."
           }
         }
       }
     },
-    "This month’s revenue and the last 30 days, with charts.": {
+    "Is RIVER connected": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le CA du mois et les revenus sur 30 jours, en graphiques."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "رقم معاملات الشهر ومداخيل 30 يوماً، برسوم بيانية."
+            "value": "هل RIVER متصل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER est-il connecté"
           }
         }
       }
     },
-    "RIVER · Cash": {
+    "Last document number": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER · Trésorerie"
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "RIVER · الخزينة"
+            "value": "آخر رقم وثيقة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier numéro"
           }
         }
       }
     },
-    "Your consolidated bank and cash balance, with its daily chart.": {
+    "Last document number in RIVER": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solde consolidé de vos banques et caisses, avec son graphique."
-          }
-        },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الرصيد الموحد لحساباتك البنكية والصناديق، مع رسمه البياني."
+            "value": "آخر رقم وثيقة في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernier numéro dans RIVER"
+          }
+        }
+      }
+    },
+    "Name": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الاسم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nom"
+          }
+        }
+      }
+    },
+    "New quote or invoice": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض سعر أو فاتورة جديدة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveau devis ou facture"
+          }
+        }
+      }
+    },
+    "No RIVER server answers at this address. Check it and your connection.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لا يوجد خادم RIVER يجيب على هذا العنوان. تحقّق منه ومن اتصالك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun serveur RIVER ne répond à cette adresse. Vérifiez-la et votre connexion."
+          }
+        }
+      }
+    },
+    "Not available for your role.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متاح لدورك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non disponible pour votre rôle."
+          }
+        }
+      }
+    },
+    "OK": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حسنًا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
+    "Offline — last figures shown.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير متصل — تُعرض آخر الأرقام."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne — derniers chiffres affichés."
+          }
+        }
+      }
+    },
+    "Open RIVER ERP": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح RIVER ERP"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir RIVER ERP"
+          }
+        }
+      }
+    },
+    "Open RIVER ERP and sign in to load your shortcuts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح RIVER ERP وسجّل الدخول لتحميل اختصاراتك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez RIVER ERP et connectez-vous pour charger vos raccourcis."
+          }
+        }
+      }
+    },
+    "Open RIVER ERP and sign in to use this widget.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح RIVER ERP وسجّل الدخول لاستخدام هذه الأداة."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez RIVER ERP et connectez-vous pour utiliser ce widget."
+          }
+        }
+      }
+    },
+    "Open RIVER ERP once to load your shortcuts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح RIVER ERP مرة واحدة لتحميل اختصاراتك."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez RIVER ERP une fois pour charger vos raccourcis."
+          }
+        }
+      }
+    },
+    "Opens RIVER ERP on its search: pages, documents, contacts and actions.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يفتح RIVER ERP على البحث: الصفحات والمستندات وجهات الاتصال والإجراءات."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre RIVER ERP sur sa recherche : pages, documents, contacts et actions."
+          }
+        }
+      }
+    },
+    "Question": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "السؤال"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question"
+          }
+        }
+      }
+    },
+    "Quote a customer": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عرض سعر لعميل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faire un devis client"
           }
         }
       }
     },
     "RIVER": {
       "localizations": {
-        "fr": {
+        "ar": {
           "stringUnit": {
             "state": "translated",
             "value": "RIVER"
           }
         },
-        "ar": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "RIVER"
           }
         }
       }
+    },
+    "RIVER block": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنصر RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloc RIVER"
+          }
+        }
+      }
+    },
+    "RIVER quick actions": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إجراءات RIVER السريعة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actions rapides RIVER"
+          }
+        }
+      }
+    },
+    "RIVER · Agenda": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · الأجندة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · Agenda"
+          }
+        }
+      }
+    },
+    "RIVER · Cash": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · الخزينة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · Trésorerie"
+          }
+        }
+      }
+    },
+    "RIVER · Due dates": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · الآجال"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · Échéances"
+          }
+        }
+      }
+    },
+    "RIVER · Revenue": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · المداخيل"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · Revenus"
+          }
+        }
+      }
+    },
+    "RIVER · Tasks": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · المهام"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER · Tâches"
+          }
+        }
+      }
+    },
+    "Refresh": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        }
+      }
+    },
+    "Refresh RIVER widgets": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحديث أدوات RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser les widgets RIVER"
+          }
+        }
+      }
+    },
+    "Say what to bill and for whom, in one sentence. RIVER reads the total back and waits for a spoken yes before creating anything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل ماذا تفوتر ولمن في جملة واحدة. يقرأ RIVER المجموع وينتظر موافقتك قبل إنشاء أي شيء."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites quoi facturer et à qui, en une phrase. RIVER relit le total et attend un oui avant de créer quoi que ce soit."
+          }
+        }
+      }
+    },
+    "Say who it is for, what it is and how much. RIVER reads the total back and waits for a spoken yes before creating anything.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قل لمن ولماذا وكم. يقرأ RIVER المجموع وينتظر موافقتك قبل إنشاء أي شيء."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dites pour qui, pour quoi et combien. RIVER relit le total et attend un oui avant de créer quoi que ce soit."
+          }
+        }
+      }
+    },
+    "Search RIVER": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "البحث في RIVER"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans RIVER"
+          }
+        }
+      }
+    },
+    "Server address": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان الخادم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse du serveur"
+          }
+        }
+      }
+    },
+    "Server unreachable": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى الخادم"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur injoignable"
+          }
+        }
+      }
+    },
+    "Session ended — open RIVER ERP to sign in again.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "انتهت الجلسة — افتح RIVER ERP لتسجيل الدخول من جديد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session terminée — ouvrez RIVER ERP pour vous reconnecter."
+          }
+        }
+      }
+    },
+    "The next 7 days from your RIVER planning: tasks, projects, due dates, absences, cheques.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الأيام السبعة القادمة من تخطيط RIVER: المهام، المشاريع، الآجال، الغيابات، الشيكات."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les 7 prochains jours de votre planning RIVER : tâches, projets, échéances, absences, chèques."
+          }
+        }
+      }
+    },
+    "This month’s revenue and the last 30 days, with charts.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رقم معاملات الشهر ومداخيل 30 يوماً، برسوم بيانية."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le CA du mois et les revenus sur 30 jours, en graphiques."
+          }
+        }
+      }
+    },
+    "Tick one or more blocks — they show in the order you tick them.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختر عنصراً أو أكثر — تظهر بالترتيب الذي تختارها به."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cochez un ou plusieurs blocs — ils s'affichent dans l'ordre où vous les cochez."
+          }
+        }
+      }
+    },
+    "To change the address later: “Change server” under the sign-in, or touch and hold the RIVER ERP icon.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لتغيير العنوان لاحقًا: «تغيير الخادم» أسفل تسجيل الدخول، أو اضغط مطولًا على أيقونة RIVER ERP."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour changer d'adresse plus tard : « Changer de serveur » sous la connexion, ou appui long sur l'icône RIVER ERP."
+          }
+        }
+      }
+    },
+    "Touch and hold, then Edit Widget to choose its blocks.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اضغط مطولًا ثم «تعديل الأداة» لاختيار عناصرها."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appui long, puis Modifier le widget pour choisir ses blocs."
+          }
+        }
+      }
+    },
+    "Try again": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "إعادة المحاولة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Updated %@": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخر تحديث %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mis à jour à %@"
+          }
+        }
+      }
+    },
+    "What do you want to ask RIVER?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا تريد أن تسأل RIVER؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que voulez-vous demander à RIVER ?"
+          }
+        }
+      }
+    },
+    "What for": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لماذا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour quoi"
+          }
+        }
+      }
+    },
+    "What is it for?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الغرض؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est pour quoi ?"
+          }
+        }
+      }
+    },
+    "What should I create? For example: a quote for Atlas, transport Casablanca Tangier, four thousand.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ماذا أنشئ؟ مثلاً: عرض سعر لأطلس، نقل الدار البيضاء طنجة، أربعة آلاف."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que dois-je créer ? Par exemple : un devis pour Atlas, transport Casablanca Tanger, quatre mille."
+          }
+        }
+      }
+    },
+    "What to create": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ما الذي سيُنشأ"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quoi créer"
+          }
+        }
+      }
+    },
+    "Where an invoice stands": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أين وصلت الفاتورة"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où en est une facture"
+          }
+        }
+      }
+    },
+    "Which customer is this invoice for?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لأي عميل هذه الفاتورة؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour quel client est cette facture ?"
+          }
+        }
+      }
+    },
+    "Which customer is this quote for?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لأي عميل عرض السعر هذا؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour quel client est ce devis ?"
+          }
+        }
+      }
+    },
+    "Which customer?": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أي عميل؟"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel client ?"
+          }
+        }
+      }
+    },
+    "Your RIVER server does not offer widgets yet — update it to the latest version.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "خادم RIVER الخاص بك لا يوفر الأدوات بعد — حدّثه إلى آخر إصدار."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre serveur RIVER ne propose pas encore les widgets — mettez-le à jour vers la dernière version."
+          }
+        }
+      }
+    },
+    "Your RIVER shortcuts: new invoice, new quote, expense, search…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اختصاراتك في RIVER: فاتورة جديدة، عرض سعر جديد، مصروف، بحث…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos raccourcis RIVER : nouvelle facture, nouveau devis, dépense, recherche…"
+          }
+        }
+      }
+    },
+    "Your RIVER workspace": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مساحة RIVER الخاصة بك"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre espace RIVER"
+          }
+        }
+      }
+    },
+    "Your choice of RIVER blocks, with charts: cash, monthly revenue, 30-day income, unpaid invoices, tasks…": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عناصر RIVER التي تختارها، مع رسوم بيانية: الخزينة، رقم معاملات الشهر، مداخيل 30 يوماً، الفواتير غير المؤداة، المهام…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les blocs RIVER de votre choix, avec graphiques : trésorerie, CA du mois, revenus sur 30 jours, impayés, tâches…"
+          }
+        }
+      }
+    },
+    "Your consolidated bank and cash balance, with its daily chart.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الرصيد الموحد لحساباتك البنكية والصناديق، مع رسمه البياني."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solde consolidé de vos banques et caisses, avec son graphique."
+          }
+        }
+      }
+    },
+    "Your open tasks, the late ones first.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مهامك المفتوحة، المتأخرة أولاً."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos tâches ouvertes, les retards en premier."
+          }
+        }
+      }
+    },
+    "Your shortcuts appear once RIVER ERP has loaded your dashboard.": {
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تظهر اختصاراتك بمجرد أن يحمّل RIVER ERP لوحة القيادة."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos raccourcis apparaissent dès que RIVER ERP a chargé votre tableau de bord."
+          }
+        }
+      }
+    },
+    "i": {
+      "shouldTranslate": false
+    },
+    "river.voice.keychain": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر على RIVER قراءة اتصاله المحفوظ على هذا الهاتف."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "RIVER could not read its saved connection on this phone."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER n'a pas pu lire sa connexion enregistrée sur ce téléphone."
+          }
+        }
+      }
+    },
+    "river.voice.no_answer": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "أجاب RIVER لكنه لم يقل شيئاً. حاول مجدداً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "RIVER answered, but said nothing. Try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER a répondu, mais n'a rien dit. Réessayez."
+          }
+        }
+      }
+    },
+    "river.voice.not_paired": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح RIVER ERP وسجّل الدخول، ثم اسأل من جديد."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open RIVER ERP and sign in first, then ask again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez RIVER ERP et connectez-vous, puis redemandez."
+          }
+        }
+      }
+    },
+    "river.voice.offline": {
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر الوصول إلى RIVER. تحقق من اتصالك وحاول مجدداً."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "RIVER is unreachable. Check your connection and try again."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER est injoignable. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
+    "v": {
+      "shouldTranslate": false
     }
   },
   "version": "1.0"

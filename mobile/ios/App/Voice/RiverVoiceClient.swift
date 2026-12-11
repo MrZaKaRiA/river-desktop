@@ -2,9 +2,9 @@ import Foundation
 
 /// The pairing an App Intent needs, and the calls it makes.
 ///
-/// TYPECHECKED, NOT YET BUILT FOR iOS: checked 2026-11-19 against Apple's
-/// 27.2 SDK (App Intents, Swift 5 and 6) by scripts/ios-typecheck.sh.
-/// The first Xcode build on a device is still the first real run.
+/// Two ways in: a pairing token (Keychain, written by the page's « pair this
+/// phone »), else the app's own signed-in session (the shared Keychain the
+/// widgets read).
 ///
 /// Why a Keychain item and not the WebView's localStorage: an App Intent
 /// can be run by Siri while the app is not on screen, and the WKWebView
@@ -83,7 +83,7 @@ enum RiverVoiceError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .notPaired:
-            return NSLocalizedString("river.voice.not_paired", value: "This phone is not paired with RIVER yet. Open RIVER and pair it once.", comment: "")
+            return NSLocalizedString("river.voice.not_paired", value: "Open RIVER ERP and sign in first, then ask again.", comment: "")
         case .keychain:
             return NSLocalizedString("river.voice.keychain", value: "RIVER could not read its saved connection on this phone.", comment: "")
         case .spoken(let sentence):
@@ -186,9 +186,54 @@ enum RiverVoiceClient {
         throw RiverVoiceError.spoken(reply?.sentence ?? RiverVoiceError.transport.errorDescription!)
     }
 
-    private static func raw(_ path: String, method: String, body: [String: Any]?, query: [URLQueryItem]?) async throws -> (Data, Int) {
-        let pairing = try RiverVoicePairing.load()
+    /// Without a pairing token, the app's own sign-in: the session the app
+    /// saves for its widgets (shared Keychain), so Siri answers as soon as the
+    /// person has signed in to RIVER ERP once — no separate pairing step.
+    private static let sessionClient: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.httpShouldSetCookies = false
+        c.httpCookieAcceptPolicy = .never
+        c.timeoutIntervalForRequest = timeout
+        return URLSession(configuration: c, delegate: RiverAPI.NoRedirect(), delegateQueue: nil)
+    }()
 
+    private static func raw(_ path: String, method: String, body: [String: Any]?, query: [URLQueryItem]?) async throws -> (Data, Int) {
+        if let pairing = try? RiverVoicePairing.load() {
+            return try await rawWithToken(pairing, path, method: method, body: body, query: query)
+        }
+
+        var request: URLRequest
+        switch RiverAPI.sessionRequest(path, method: method) {
+        case .success(let r): request = r
+        case .failure: throw RiverVoiceError.notPaired
+        }
+        if let query, !query.isEmpty, let url = request.url,
+           var components = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            components.queryItems = query
+            request.url = components.url
+        }
+        request.timeoutInterval = timeout
+        if let body {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        }
+
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await sessionClient.data(for: request)
+        } catch {
+            throw RiverVoiceError.transport
+        }
+        let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+        // A redirect is the login page, 419 an expired session: both mean
+        // « sign in again », which is what notPaired says.
+        if (300..<400).contains(code) || code == 419 { return (data, 401) }
+        return (data, code)
+    }
+
+    private static func rawWithToken(_ pairing: RiverVoicePairing.Pairing, _ path: String, method: String,
+                                     body: [String: Any]?, query: [URLQueryItem]?) async throws -> (Data, Int) {
         guard var components = URLComponents(string: pairing.baseURL.hasSuffix("/")
             ? String(pairing.baseURL.dropLast()) + path
             : pairing.baseURL + path) else {

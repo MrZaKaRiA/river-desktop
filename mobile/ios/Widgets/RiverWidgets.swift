@@ -86,13 +86,15 @@ struct ActionsEntry: TimelineEntry {
 }
 
 struct ActionsProvider: TimelineProvider {
-    func placeholder(in context: Context) -> ActionsEntry { ActionsEntry(date: .now, tiles: []) }
+    func placeholder(in context: Context) -> ActionsEntry { ActionsEntry(date: .now, tiles: SharedStore.context?.quickActions ?? []) }
     func getSnapshot(in context: Context, completion: @escaping (ActionsEntry) -> Void) {
         completion(ActionsEntry(date: .now, tiles: SharedStore.context?.quickActions ?? []))
     }
     func getTimeline(in context: Context, completion: @escaping (Timeline<ActionsEntry>) -> Void) {
-        // The page pushes new tiles (setWidgetContext) and reloads the widgets itself.
-        completion(Timeline(entries: [ActionsEntry(date: .now, tiles: SharedStore.context?.quickActions ?? [])], policy: .never))
+        // The page pushes new tiles (setWidgetContext) and reloads the widgets
+        // itself; an hourly re-read also catches tiles saved while it was off.
+        completion(Timeline(entries: [ActionsEntry(date: .now, tiles: SharedStore.context?.quickActions ?? [])],
+                            policy: .after(.now.addingTimeInterval(3600))))
     }
 }
 
@@ -118,10 +120,27 @@ struct QuickActionsView: View {
     var body: some View {
         Group {
             if entry.tiles.isEmpty {
+                // Nothing from the page yet: the search is open to everyone
+                // (the web's quickActionTiles always has it), so it works now;
+                // the person's own tiles arrive with the next page load.
                 VStack(alignment: .leading, spacing: 8) {
-                    Wordmark(layout: .inline, height: 14)
+                    HStack {
+                        Wordmark(layout: .inline, height: 13)
+                        Spacer(minLength: 0)
+                    }
+                    Link(destination: RiverLink.palette.url) {
+                        Label("Search RIVER", systemImage: "magnifyingglass")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(mode == .fullColor ? Color("Ink") : Color.primary)
+                            .widgetAccentable()
+                            .frame(maxWidth: .infinity, minHeight: 40)
+                            .background(mode == .fullColor ? AnyShapeStyle(Color("Tile")) : AnyShapeStyle(.fill.quaternary),
+                                        in: .rect(cornerRadius: 14, style: .continuous))
+                    }
                     Spacer(minLength: 0)
-                    Text("Open RIVER ERP once to load your shortcuts.").font(.footnote).foregroundStyle(.secondary)
+                    Text(SharedStore.server == nil ? "Open RIVER ERP and sign in to load your shortcuts."
+                                                   : "Your shortcuts appear once RIVER ERP has loaded your dashboard.")
+                        .font(.caption2).foregroundStyle(.secondary).lineLimit(3)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {

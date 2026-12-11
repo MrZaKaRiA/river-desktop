@@ -140,25 +140,58 @@ struct BlockChart: View {
     }
 }
 
+/// How much of a block a layout shows. WidgetKit cannot scroll, so every
+/// family tries these from the richest down and keeps the first that fits
+/// (`ViewThatFits`): the top of each block — title and figure — always shows,
+/// detail is what gives way.
+struct Density: Hashable {
+    var lines: Int
+    var chart: CGFloat
+    var caption = true
+
+    /// From the richest to the barest, for a block given `room` lines at most.
+    static func ladder(lines room: Int, chart: CGFloat) -> [Density] {
+        var out: [Density] = []
+        var l = room
+        while l >= 1 {
+            out.append(Density(lines: l, chart: chart))
+            l -= l > 3 ? 2 : 1
+        }
+        out.append(Density(lines: 1, chart: chart * 0.6))
+        out.append(Density(lines: 1, chart: 0))
+        out.append(Density(lines: 0, chart: 0))
+        out.append(Density(lines: 0, chart: 0, caption: false))
+        return out
+    }
+}
+
 /// A block as a section: title, figure, caption, chart and lines.
 struct BlockSection: View {
     let block: WidgetSnapshot
-    var lines: Int
-    var chartHeight: CGFloat = 48
+    var density: Density
+
+    init(block: WidgetSnapshot, density: Density) {
+        self.block = block
+        self.density = density
+    }
+
+    init(block: WidgetSnapshot, lines: Int, chartHeight: CGFloat = 48) {
+        self.init(block: block, density: Density(lines: lines, chart: chartHeight))
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             BlockHeader(block: block)
             BlockValue(block: block)
-            if let c = block.caption, !c.isEmpty {
+            if density.caption, let c = block.caption, !c.isEmpty {
                 Text(c).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
-            if let chart = block.chart, !chart.points.isEmpty {
-                BlockChart(chart: chart).frame(height: chartHeight)
+            if density.chart > 0, let chart = block.chart, !chart.points.isEmpty {
+                BlockChart(chart: chart).frame(height: density.chart)
             }
-            if lines > 0 && !block.lines.isEmpty {
-                // With a chart above, three lines: the chart says the rest.
-                BlockLines(block: block, max: block.chart == nil ? lines : min(lines, 3))
+            if density.lines > 0 && !block.lines.isEmpty {
+                // With a chart above, three lines at most: the chart says the rest.
+                BlockLines(block: block, max: block.chart == nil || density.chart == 0 ? density.lines : min(density.lines, 3))
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -200,30 +233,51 @@ struct BlocksWidgetView: View {
         .widgetURL(entry.blocks.first.flatMap { RiverLink.from(target: $0.link) }?.url ?? RiverLink.open(path: "/").url)
     }
 
-    // Home Screen and Today View, every size (the Duo's inner screen gets the
-    // large and extra-large ones).
+    // Home Screen and Today View, every size (the Duo's inner screen and the
+    // iPad get the large and extra-large ones, which show the most).
     @ViewBuilder private var home: some View {
         if entry.blocks.isEmpty {
             message(entry.note ?? .chooseBlocks)
         } else {
-            VStack(alignment: .leading, spacing: 8) {
-                switch family {
-                case .systemSmall:
-                    smallBlock(entry.blocks[0])
-                case .systemMedium:
-                    if entry.blocks.count == 1 { mediumSingle(entry.blocks[0]) } else { grid(Array(entry.blocks.prefix(2)), columns: 2, lines: 2, chart: 34) }
-                case .systemLarge:
-                    if entry.blocks.count == 1 {
-                        BlockLink(block: entry.blocks[0]) { BlockSection(block: entry.blocks[0], lines: 5, chartHeight: 96) }
-                    } else {
-                        stack(Array(entry.blocks.prefix(3)))
-                    }
-                default: // systemExtraLarge
-                    grid(Array(entry.blocks.prefix(4)), columns: 2, lines: 4, chart: 64)
-                }
-                Spacer(minLength: 0)
+            VStack(alignment: .leading, spacing: 6) {
+                fitted
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .clipped()
                 if family != .systemSmall { footer }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    /// The richest layout of the family that fits its height.
+    @ViewBuilder private var fitted: some View {
+        let blocks = entry.blocks
+        switch family {
+        case .systemSmall:
+            smallBlock(blocks[0])
+        case .systemMedium:
+            if blocks.count == 1 {
+                mediumSingle(blocks[0])
+            } else {
+                ladder(lines: 3, chart: 34) { grid(Array(blocks.prefix(2)), columns: 2, density: $0) }
+            }
+        case .systemLarge:
+            if blocks.count == 1 {
+                ladder(lines: 7, chart: 96) { d in BlockLink(block: blocks[0]) { BlockSection(block: blocks[0], density: d) } }
+            } else if blocks.count == 4 {
+                ladder(lines: 4, chart: 40) { grid(blocks, columns: 2, density: $0) }
+            } else {
+                ladder(lines: blocks.count > 2 ? 4 : 6, chart: 40) { stack(Array(blocks.prefix(3)), density: $0) }
+            }
+        default: // systemExtraLarge (iPad, Duo open): everything side by side
+            ladder(lines: 7, chart: 72) { grid(Array(blocks.prefix(4)), columns: blocks.count == 1 ? 1 : 2, density: $0) }
+        }
+    }
+
+    /// Tries `make` from the richest density down; WidgetKit draws the first that fits.
+    private func ladder<V: View>(lines: Int, chart: CGFloat, @ViewBuilder _ make: @escaping (Density) -> V) -> some View {
+        ViewThatFits(in: .vertical) {
+            ForEach(Density.ladder(lines: lines, chart: chart), id: \.self) { make($0) }
         }
     }
 
@@ -238,6 +292,8 @@ struct BlocksWidgetView: View {
             if let chart = b.chart, !chart.points.isEmpty {
                 BlockChart(chart: WidgetSnapshot.Chart(kind: chart.kind, signed: chart.signed, axis: false, points: chart.points))
                     .frame(height: 30)
+            } else if let line = b.lines.first {
+                Text("\(line.label) · \(line.value ?? "")").font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             } else if let note = entry.note {
                 Text(note.text).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
             }
@@ -258,31 +314,36 @@ struct BlocksWidgetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !b.lines.isEmpty {
-                    BlockLines(block: b, max: 4).frame(maxWidth: .infinity)
+                    ViewThatFits(in: .vertical) {
+                        ForEach([5, 4, 3, 2, 1], id: \.self) { BlockLines(block: b, max: $0) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .top)
                 }
             }
         }
     }
 
-    private func grid(_ blocks: [WidgetSnapshot], columns: Int, lines: Int, chart: CGFloat) -> some View {
-        Grid(horizontalSpacing: 14, verticalSpacing: 12) {
+    private func grid(_ blocks: [WidgetSnapshot], columns: Int, density: Density) -> some View {
+        Grid(horizontalSpacing: 14, verticalSpacing: 10) {
             ForEach(Array(stride(from: 0, to: blocks.count, by: columns)), id: \.self) { start in
                 GridRow(alignment: .top) {
                     ForEach(blocks[start..<min(start + columns, blocks.count)]) { b in
-                        BlockLink(block: b) { BlockSection(block: b, lines: lines, chartHeight: chart) }
+                        BlockLink(block: b) { BlockSection(block: b, density: density) }
                     }
                 }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    private func stack(_ blocks: [WidgetSnapshot]) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
+    private func stack(_ blocks: [WidgetSnapshot], density: Density) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             ForEach(Array(blocks.enumerated()), id: \.element.id) { i, b in
                 if i > 0 { Divider() }
-                BlockLink(block: b) { BlockSection(block: b, lines: blocks.count > 2 ? 2 : 3, chartHeight: 36) }
+                BlockLink(block: b) { BlockSection(block: b, density: density) }
             }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var footer: some View {

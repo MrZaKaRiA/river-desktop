@@ -1,101 +1,41 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "NSCameraUsageDescription": {
-      "extractionState": "manual",
+    "CFBundleDisplayName": {
+      "comment": "Bundle display name",
+      "extractionState": "extracted_with_value",
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "RIVER uses the camera to scan receipts, invoices and product barcodes."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER utilise la caméra pour scanner les reçus, factures et codes-barres produits."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يستخدم RIVER الكاميرا لمسح الإيصالات والفواتير والرموز الشريطية للمنتجات."
+            "state": "new",
+            "value": "RIVER ERP"
           }
         }
-      }
+      },
+      "shouldTranslate": false
     },
-    "NSMicrophoneUsageDescription": {
-      "extractionState": "manual",
+    "CFBundleName": {
+      "comment": "Bundle name",
+      "extractionState": "extracted_with_value",
       "localizations": {
         "en": {
           "stringUnit": {
-            "state": "translated",
-            "value": "RIVER uses the microphone for voice notes and dictation."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER utilise le microphone pour les notes vocales et la dictée."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يستخدم RIVER الميكروفون للملاحظات الصوتية والإملاء."
+            "state": "new",
+            "value": "RiverERP"
           }
         }
-      }
-    },
-    "NSPhotoLibraryAddUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER saves the invoices and receipts you export to your photo library when you ask it to."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER enregistre dans votre photothèque les factures et reçus que vous exportez, quand vous le demandez."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يحفظ RIVER في مكتبة الصور الفواتير والإيصالات التي تصدّرها، عندما تطلب ذلك."
-          }
-        }
-      }
-    },
-    "NSLocationWhenInUseUsageDescription": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER uses your location for clocking in and for deliveries, only while you use the app."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RIVER utilise votre position pour le pointage et les livraisons, uniquement pendant que vous utilisez l'app."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يستخدم RIVER موقعك لتسجيل الحضور والتسليمات، فقط أثناء استخدامك للتطبيق."
-          }
-        }
-      }
+      },
+      "shouldTranslate": false
     },
     "Change server": {
       "extractionState": "manual",
       "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تغيير الخادم"
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -107,14 +47,109 @@
             "state": "translated",
             "value": "Changer de serveur"
           }
-        },
+        }
+      }
+    },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تغيير الخادم"
+            "value": "يستخدم RIVER الكاميرا لمسح الإيصالات والفواتير والرموز الشريطية للمنتجات."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER uses the camera to scan receipts, invoices and product barcodes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER utilise la caméra pour scanner les reçus, factures et codes-barres produits."
           }
         }
       }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم RIVER موقعك لتسجيل الحضور والتسليمات، فقط أثناء استخدامك للتطبيق."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER uses your location for clocking in and for deliveries, only while you use the app."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER utilise votre position pour le pointage et les livraisons, uniquement pendant que vous utilisez l'app."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يستخدم RIVER الميكروفون للملاحظات الصوتية والإملاء."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER uses the microphone for voice notes and dictation."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER utilise le microphone pour les notes vocales et la dictée."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحفظ RIVER في مكتبة الصور الفواتير والإيصالات التي تصدّرها، عندما تطلب ذلك."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER saves the invoices and receipts you export to your photo library when you ask it to."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RIVER enregistre dans votre photothèque les factures et reçus que vous exportez, quand vous le demandez."
+          }
+        }
+      }
+    },
+    "RIVER": {
+      "shouldTranslate": false
+    },
+    "River": {
+      "shouldTranslate": false
+    },
+    "Rivière": {
+      "shouldTranslate": false
     }
   },
   "version": "1.0"
