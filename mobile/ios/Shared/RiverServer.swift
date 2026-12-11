@@ -13,8 +13,14 @@ enum RiverServer {
         var s = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !s.isEmpty else { return nil }
         if !s.contains("://") { s = "https://" + s }
-        guard let u = URLComponents(string: s), u.scheme?.lowercased() == "https",
-              let host = u.host?.lowercased(), host.contains(".") else { return nil }
+        guard let u = URLComponents(string: s), let host = u.host?.lowercased() else { return nil }
+        #if DEBUG
+        // Debug builds only: a RIVER running on this Mac, for the Simulator.
+        if u.scheme?.lowercased() == "http", isLoopback(host) {
+            return "http://\(host)" + (u.port.map { ":\($0)" } ?? "")
+        }
+        #endif
+        guard u.scheme?.lowercased() == "https", host.contains(".") else { return nil }
         let port = (u.port != nil && u.port != 443) ? ":\(u.port!)" : ""
         return "https://\(host)\(port)"
     }
@@ -40,8 +46,13 @@ enum RiverServer {
     /// Same instance? (host and port) — the shell never lets a link, a
     /// notification or a widget send it to another site.
     static func isSameOrigin(_ url: URL, as origin: String? = SharedStore.server) -> Bool {
-        guard let origin, let o = URL(string: origin), url.scheme == "https" else { return false }
-        return url.host?.lowercased() == o.host?.lowercased() && (url.port ?? 443) == (o.port ?? 443)
+        guard let origin, let o = URL(string: origin), let scheme = o.scheme, url.scheme == scheme else { return false }
+        let fallback = scheme == "http" ? 80 : 443
+        return url.host?.lowercased() == o.host?.lowercased() && (url.port ?? fallback) == (o.port ?? fallback)
+    }
+
+    static func isLoopback(_ host: String) -> Bool {
+        host == "localhost" || host == "127.0.0.1" || host == "::1"
     }
 }
 

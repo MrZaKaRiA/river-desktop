@@ -112,7 +112,8 @@ struct ConnectView: View {
     private func connect() {
         guard !checking else { return }
         let typed = address.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.lowercased().hasPrefix("http://"), let origin = RiverServer.normalise(typed) else {
+        // normalise() refuses http:// (Debug builds take it for this Mac only).
+        guard let origin = RiverServer.normalise(typed) else {
             error = "Enter an address such as erp.your-company.com (https only)."
             return
         }

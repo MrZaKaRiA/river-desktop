@@ -16,7 +16,7 @@ struct Wordmark: View {
         Group {
             switch layout {
             case .inline:
-                HStack(alignment: .lastTextBaseline, spacing: height * 0.28) {
+                HStack(alignment: .bottom, spacing: height * 0.28) {
                     river
                     erp.frame(height: height * 0.56)
                 }

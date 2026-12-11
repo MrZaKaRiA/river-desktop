@@ -148,15 +148,37 @@ struct ChosenBlocksProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> BlocksEntry { BlockLoader.placeholder(keys: []) }
 
     func snapshot(for config: RiverBlocksIntent, in context: Context) async -> BlocksEntry {
-        let keys = config.blocks?.map(\.id) ?? []
-        if context.isPreview && keys.isEmpty {
-            return BlockLoader.cached(keys: SharedStore.catalog?.filter(\.available).prefix(1).map(\.key) ?? [])
+        if context.isPreview {
+            return BlockLoader.cached(keys: Self.keys(config, context.family, catalogue: SharedStore.catalog ?? []))
         }
-        return context.isPreview ? BlockLoader.cached(keys: keys) : await BlockLoader.entry(keys: keys)
+        return await BlockLoader.entry(keys: await Self.keys(config, context.family))
     }
 
     func timeline(for config: RiverBlocksIntent, in context: Context) async -> Timeline<BlocksEntry> {
-        BlockLoader.timeline(await BlockLoader.entry(keys: config.blocks?.map(\.id) ?? []))
+        BlockLoader.timeline(await BlockLoader.entry(keys: await Self.keys(config, context.family)))
+    }
+
+    /// The blocks chosen in Edit Widget; before any choice, the first ones of
+    /// the server's own catalogue for this person (its order, its role
+    /// filter), as many as the size holds — a new widget is never empty.
+    static func keys(_ config: RiverBlocksIntent, _ family: WidgetFamily) async -> [String] {
+        if let chosen = config.blocks, !chosen.isEmpty { return chosen.map(\.id) }
+        let list: [CatalogEntry]
+        switch await RiverAPI.catalog() {
+        case .success(let l): list = l
+        case .failure: list = SharedStore.catalog ?? []
+        }
+        return keys(config, family, catalogue: list)
+    }
+
+    static func keys(_ config: RiverBlocksIntent, _ family: WidgetFamily, catalogue: [CatalogEntry]) -> [String] {
+        if let chosen = config.blocks, !chosen.isEmpty { return chosen.map(\.id) }
+        let room: Int = switch family {
+        case .systemMedium: 2
+        case .systemLarge, .systemExtraLarge: 4
+        default: 1
+        }
+        return catalogue.filter(\.available).prefix(room).map(\.key)
     }
 
     func recommendations() -> [AppIntentRecommendation<RiverBlocksIntent>] { [] }

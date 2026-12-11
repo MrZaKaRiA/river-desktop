@@ -162,19 +162,21 @@ struct QuickActionsView: View {
     }
 
     @ViewBuilder private func tile(_ t: WidgetContext.QuickTile) -> some View {
-        let compact = family == .systemSmall
-        let content = VStack(spacing: compact ? 4 : 6) {
+        // One label size for every tile (a per-label scale factor made
+        // « New quote » larger than « Add expense »): long labels wrap.
+        let content = VStack(spacing: 4) {
             if let data = t.iconData, let img = UIImage(data: data) {
                 Image(uiImage: img.withRenderingMode(.alwaysTemplate))
                     .resizable().scaledToFit()
-                    .frame(width: compact ? 20 : 22, height: compact ? 20 : 22)
+                    .frame(width: 20, height: 20)
                     .widgetAccentable()
             }
             Text(t.label)
-                .font(compact ? .caption2 : .caption)
-                .lineLimit(compact ? 1 : 2)
+                .font(.caption2.weight(.medium))
+                .lineLimit(2)
+                .allowsTightening(true)
                 .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(mode == .fullColor ? Color("Ink") : Color.primary)
         .padding(6)

@@ -26,8 +26,27 @@ assert len(paths) == 2, 'expected RIVER and ERP paths'
 
 
 def bbox(d):
-    nums = [float(n) for n in re.findall(r'-?\d+(?:\.\d+)?', d)]
-    xs, ys = nums[0::2], nums[1::2]
+    """The outline's bounds, walking the path (absolute M L H V Q Z, which is
+    all the Android vector uses). Pairing raw numbers as x/y would swap them
+    after every H or V, which take one number — the wordmark came out clipped."""
+    xs, ys = [], []
+    x = y = 0.0
+    for cmd, args in re.findall(r'([MLHVQZ])([^MLHVQZ]*)', d):
+        n = [float(v) for v in re.findall(r'-?\d*\.?\d+(?:e-?\d+)?', args)]
+        if cmd in 'ML':
+            for i in range(0, len(n), 2):
+                x, y = n[i], n[i + 1]; xs.append(x); ys.append(y)
+        elif cmd == 'H':
+            for v in n:
+                x = v; xs.append(x); ys.append(y)
+        elif cmd == 'V':
+            for v in n:
+                y = v; xs.append(x); ys.append(y)
+        elif cmd == 'Q':
+            for i in range(0, len(n), 4):
+                xs += [n[i], n[i + 2]]; ys += [n[i + 1], n[i + 3]]
+                x, y = n[i + 2], n[i + 3]
+    assert not re.search(r'[a-z]', re.sub(r'e-?\d', '', d)), 'relative path commands are not handled'
     return min(xs), min(ys), max(xs), max(ys)
 
 

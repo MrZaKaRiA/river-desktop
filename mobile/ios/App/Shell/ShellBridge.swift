@@ -82,8 +82,9 @@ final class ShellBridge: NSObject, WKScriptMessageHandlerWithReply {
                                replyHandler: @escaping @MainActor @Sendable (Any?, String?) -> Void) {
         guard let shell, let origin = shell.origin, let o = URL(string: origin),
               message.frameInfo.isMainFrame,
-              message.frameInfo.securityOrigin.protocol == "https",
-              message.frameInfo.securityOrigin.host == o.host else {
+              message.frameInfo.securityOrigin.protocol == o.scheme,
+              message.frameInfo.securityOrigin.host == o.host,
+              message.frameInfo.securityOrigin.port == (o.port ?? 0) else {
             replyHandler(nil, "RIVER shell: refused for this page")
             return
         }

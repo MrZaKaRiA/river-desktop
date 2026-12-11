@@ -64,14 +64,24 @@ struct BlockValue: View {
     var size: Font = .title2
     var body: some View {
         if let v = block.value, !v.isEmpty {
-            Text(v)
-                .font(size.weight(.bold))
-                .monospacedDigit()
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-                .contentTransition(.numericText())
-                .widgetAccentable()
+            // A whole amount with its currency, never « 2.589.922,99 M… »:
+            // the largest size that fits (scale factors alone are ignored
+            // next to a numeric content transition).
+            ViewThatFits(in: .horizontal) {
+                ForEach(Self.steps(from: size), id: \.self) { f in
+                    Text(v).font(f.weight(.bold)).monospacedDigit().lineLimit(1).fixedSize()
+                }
+                Text(v).font(.caption.weight(.bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .contentTransition(.numericText())
+            .widgetAccentable()
         }
+    }
+
+    private static func steps(from size: Font) -> [Font] {
+        let ladder: [Font] = [.largeTitle, .title, .title2, .title3, .headline, .subheadline, .footnote]
+        guard let i = ladder.firstIndex(of: size) else { return [size, .headline, .subheadline, .footnote] }
+        return Array(ladder[i...])
     }
 }
 

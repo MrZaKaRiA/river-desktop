@@ -444,6 +444,6 @@ extension ShellViewController: WKUIDelegate {
     func webView(_ webView: WKWebView, decideMediaCapturePermissionsFor origin: WKSecurityOrigin,
                  initiatedBy frame: WKFrameInfo, type: WKMediaCaptureType) async -> WKPermissionDecision {
         guard let mine = self.origin, let o = URL(string: mine) else { return .deny }
-        return origin.protocol == "https" && origin.host == o.host ? .prompt : .deny
+        return origin.protocol == o.scheme && origin.host == o.host && origin.port == (o.port ?? 0) ? .prompt : .deny
     }
 }
