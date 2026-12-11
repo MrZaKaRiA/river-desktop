@@ -40,7 +40,7 @@ else
         -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" -allowProvisioningUpdates \
         CURRENT_PROJECT_VERSION="$BUILD" build -quiet
     APP="$DERIVED/Build/Products/Release-iphoneos/RiverERP.app"
-    DEVICE="$(xcrun devicectl list devices 2>/dev/null | awk '/available \(paired\)|connected/ {print $3; exit}')"
+    DEVICE="$(xcrun devicectl list devices 2>/dev/null | awk '/available \(paired\)|connected/ { if (match($0, /[0-9A-F]{8}-[0-9A-F]{16}|[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}/)) { print substr($0, RSTART, RLENGTH); exit } }')"
     [ -n "$DEVICE" ] || { echo "No iPhone connected and trusted (plug it in, unlock it, « Trust »)." >&2; exit 1; }
     xcrun devicectl device install app --device "$DEVICE" "$APP"
     echo "✓ installed on $DEVICE (build $BUILD)"
