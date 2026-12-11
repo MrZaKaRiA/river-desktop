@@ -3,8 +3,8 @@
 The desktop app for **Windows and Linux**, written in Rust with
 [Tauri 2](https://v2.tauri.app) (a Rust core over the system webview: WebView2
 on Windows, WebKitGTK on Linux). macOS, iPhone/iPad and Android keep their own
-native apps; this one is not shipped for macOS (it only runs there for
-development).
+native apps; the macOS build (`.app`/`.dmg`) is the same code, see
+[macOS](#macos) below.
 
 ## What it does
 
@@ -41,7 +41,7 @@ development).
 update server). Once one exists, the Tauri updater plugin can be wired to it.
 
 **Security:** no page gets Tauri commands except the bundled widget page.
-The server's pages have no IPC at all, and the connect page talks to the app
+The server's pages have no IPC at all (on macOS only: moving and zooming the window by the page's top bar, below), and the connect page talks to the app
 with `rivershell://` links, as on Android.
 
 ## Icons
@@ -53,6 +53,34 @@ in black and white, made with the same ImageMagick step as
 ```bash
 apps/desktop-rust/scripts/icons.sh
 ```
+
+## macOS
+
+- **No title bar.** The window uses Tauri's overlay title bar
+  (`TitleBarStyle::Overlay`, hidden title): the close/minimise/zoom buttons sit
+  over the web app, whose own top bar is the only bar. A script injected on
+  macOS only adds `river-desktop-mac` to `<html>`; `resources/css/app.css`
+  gives the top bar 78 px of room for the buttons (the end side in a
+  right-to-left language) and the same script starts the native drag on a
+  mousedown on the bar's empty area (double click zooms). Those two window
+  commands (`start_dragging`, `toggle_maximize`) are granted at run time to the
+  person's own server origin only (`allow_window_drag`); everything else stays
+  closed.
+- **Build:** `apps/desktop-rust/scripts/mac-app.sh` (= `cargo tauri build --bundles app`).
+- **Apple Passwords (logins, passwords, 2FA codes inside the app).** WKWebView
+  only offers saved logins to an app that is signed with the *Associated
+  Domains* entitlement, which a free Apple Personal Team cannot have. Until the
+  paid Apple Developer Program is joined the app does not autofill from Apple
+  Passwords (Safari and the installed web app do). Then:
+  1. sign with the paid team's *Developer ID Application* identity
+     (`APPLE_SIGNING_IDENTITY` for Tauri) and a provisioning profile that has
+     the Associated Domains capability for `ma.river.erp`;
+  2. build with `RIVER_APPLE_ASSOCIATED_DOMAINS=1 apps/desktop-rust/scripts/mac-app.sh`
+     (adds `Entitlements.associated-domains.plist`: `webcredentials:` for the
+     licensed client domains and their apex);
+  3. set `RIVER_APPLE_TEAM_ID=<TEAMID>` in each server's `.env`, so it serves
+     `/.well-known/apple-app-site-association`. Add a new client's domain to
+     the plist before building for it.
 
 ## Build on Windows
 

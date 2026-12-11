@@ -9,7 +9,8 @@
 //! The connect page talks to the shell with `rivershell://` links, exactly as
 //! on Android (RiverShellPlugin.shellLink): `connect?url=`, `retry`,
 //! `change-server`, plus `open?url=` for an external link. No page — neither
-//! the bundled one nor the server's — gets any Tauri command.
+//! the bundled one nor the server's — gets any Tauri command (but on macOS,
+//! where the server's own top bar moves and zooms the window: `allow_window_drag`).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod server;
@@ -44,6 +45,29 @@ const LINK_SCRIPT: &str = r#"(function () {
   });
 })();"#;
 
+/// macOS only: the window has no title bar (TitleBarStyle::Overlay, below), so
+/// the page's own top bar is the strip it is dragged by and clears the window's
+/// three buttons. `river-desktop-mac` on <html> is what the web app's CSS reads
+/// (padding for the buttons); a mousedown on the bar's empty area starts the
+/// native drag, a double click zooms, as a title bar would. The two commands
+/// are allowed to this server's origin only (`allow_window_drag`).
+#[cfg(target_os = "macos")]
+const MAC_SCRIPT: &str = r#"(function () {
+  var mark = function () { document.documentElement.classList.add('river-desktop-mac'); };
+  if (document.documentElement) mark(); else document.addEventListener('DOMContentLoaded', mark);
+  var BAR = '.topbar';
+  var LIVE = 'a,button,input,select,textarea,label,summary,[role=button],[role=menuitem],[role=link],[contenteditable],[tabindex]:not([tabindex="-1"])';
+  document.addEventListener('mousedown', function (e) {
+    if (e.button !== 0 || !e.target || !e.target.closest) return;
+    var bar = e.target.closest(BAR);
+    if (!bar || e.target.closest(LIVE)) return;
+    var w = window.__TAURI__ && window.__TAURI__.window && window.__TAURI__.window.getCurrentWindow();
+    if (!w) return;
+    e.preventDefault();
+    if (e.detail === 2) w.toggleMaximize(); else w.startDragging();
+  }, true);
+})();"#;
+
 /// Schemes a link may hand to the system (mail, phone, WhatsApp…).
 const SYSTEM_SCHEMES: &[&str] = &["mailto", "tel", "sms", "callto", "whatsapp", "skype", "msteams"];
 
@@ -53,6 +77,9 @@ pub struct Shell {
     /// Where server.json lives.
     pub config_dir: PathBuf,
     popups: AtomicUsize,
+    /// Origins the window may be dragged from (macOS; see `allow_window_drag`).
+    #[cfg(target_os = "macos")]
+    dragging: Mutex<std::collections::HashSet<String>>,
 }
 
 impl Shell {
@@ -202,6 +229,8 @@ fn shell_link(app: &AppHandle, url: &Url) {
                         eprintln!("[river] could not keep the address: {e}");
                     }
                     shell.set_origin(Some(origin.clone()));
+                    #[cfg(target_os = "macos")]
+                    allow_window_drag(&app, &origin);
                     go(&app, origin);
                 } else {
                     connect_failed(&app, "not_river");
@@ -328,10 +357,38 @@ fn free_name(dir: &Path, name: &str) -> PathBuf {
         .expect("an unused name")
 }
 
+/// The one thing the RIVER server's pages may ask the shell for: to move or
+/// zoom the window by its top bar (the macOS window has no title bar). Added
+/// at run time because the server address is the person's own. Everything
+/// else stays closed.
+#[cfg(target_os = "macos")]
+fn allow_window_drag(app: &AppHandle, origin: &Url) {
+    use tauri::ipc::CapabilityBuilder;
+    let shell = app.state::<Shell>();
+    let key = origin.origin().ascii_serialization();
+    let Ok(mut done) = shell.dragging.lock() else { return };
+    if !key.starts_with("http") || done.contains(&key) {
+        return;
+    }
+    let capability = CapabilityBuilder::new(format!("window-drag-{}", done.len()))
+        .remote(format!("{key}/*"))
+        .window(MAIN)
+        .permission("core:window:allow-start-dragging")
+        .permission("core:window:allow-toggle-maximize");
+    match app.add_capability(capability) {
+        Ok(()) => {
+            done.insert(key);
+        }
+        Err(e) => eprintln!("[river] window drag not allowed for {key}: {e}"),
+    }
+}
+
 fn river_webview<'a>(app: &'a AppHandle, label: &str, url: WebviewUrl) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let (nav, win, dl) = (app.clone(), app.clone(), app.clone());
-    WebviewWindowBuilder::new(app, label, url)
-        .initialization_script(LINK_SCRIPT)
+    let builder = WebviewWindowBuilder::new(app, label, url).initialization_script(LINK_SCRIPT);
+    #[cfg(target_os = "macos")]
+    let builder = builder.initialization_script(MAC_SCRIPT);
+    builder
         .on_navigation(move |url| allow_navigation(&nav, url))
         .on_new_window(move |url, features| new_window(&win, url, features))
         .on_download(move |_, event| download(&dl, event))
@@ -343,10 +400,19 @@ fn build_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         Some(origin) => WebviewUrl::External(origin),
         None => WebviewUrl::App("index.html".into()),
     };
-    river_webview(app, MAIN, start)
+    #[cfg(target_os = "macos")]
+    if let Some(origin) = shell.origin() {
+        allow_window_drag(app, &origin);
+    }
+    let window = river_webview(app, MAIN, start)
         .title("RIVER ERP")
         .inner_size(1280.0, 820.0)
-        .min_inner_size(900.0, 600.0)
+        .min_inner_size(900.0, 600.0);
+    // macOS: no title bar. The close/minimise/zoom buttons sit over the page's
+    // own top bar, which clears them and is dragged instead (MAC_SCRIPT).
+    #[cfg(target_os = "macos")]
+    let window = window.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
+    window
         .on_page_load(|w, payload| {
             if payload.event() != PageLoadEvent::Finished {
                 return;
@@ -477,7 +543,13 @@ fn main() {
             let dev = dev_override();
             let origin = dev.clone().or_else(|| server::load(&config_dir));
             handle.manage(widgets::Widgets::load(&config_dir));
-            handle.manage(Shell { origin: Mutex::new(origin.clone()), config_dir, popups: AtomicUsize::new(0) });
+            handle.manage(Shell {
+                origin: Mutex::new(origin.clone()),
+                config_dir,
+                popups: AtomicUsize::new(0),
+                #[cfg(target_os = "macos")]
+                dragging: Mutex::new(Default::default()),
+            });
             build_main(&handle)?;
             widgets::open_all(&handle);
             widgets::start_refresh_loop(&handle);

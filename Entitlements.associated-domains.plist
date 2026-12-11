@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Apple Passwords inside the app: saved logins, passwords and 2FA codes for the licensed
+	     client domains (webcredentials). Needs the PAID Apple Developer Program and each server
+	     serving /.well-known/apple-app-site-association (RIVER_APPLE_TEAM_ID). A free Personal
+	     Team cannot sign this entitlement, so the default build does not use this file. -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>webcredentials:gmab.ma</string>
+		<string>webcredentials:*.gmab.ma</string>
+		<string>webcredentials:mrzakaria.com</string>
+		<string>webcredentials:*.mrzakaria.com</string>
+		<string>webcredentials:shi.co.ma</string>
+		<string>webcredentials:*.shi.co.ma</string>
+	</array>
+</dict>
+</plist>
