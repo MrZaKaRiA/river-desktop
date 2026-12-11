@@ -98,7 +98,7 @@
 		<key>UIImageName</key>
 		<string>LaunchWordmark</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
-		<true/>
+		<false/>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>

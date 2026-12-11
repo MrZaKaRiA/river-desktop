@@ -106,13 +106,20 @@ river, erp = paths
 imageset('WordmarkRiver', svg(river, bbox(river), '#000'))
 imageset('WordmarkErp', svg(erp, bbox(erp), '#000'))
 
-# Launch screen (Info.plist UILaunchScreen): RIVER over ERP, 140 pt wide,
-# ink and muted per appearance — the same picture as LaunchCover.swift.
+# The splash: ONE picture for the launch screen (Info.plist UILaunchScreen)
+# AND LaunchCover.swift, which draws this same asset at its natural size in
+# the same place — the system screen hands over to the app's cover without
+# a jump. RIVER over ERP, SPLASH_WIDTH pt wide, ink and muted per appearance.
+# iOS caches the rendered launch image (SpringBoard) beyond an update and even
+# an uninstall: a changed picture shows the OLD one — and a renamed one showed
+# a blank launch screen — until the phone restarts. Measured on the Simulator;
+# after changing this asset, restart the device once to see the new splash.
+SPLASH_WIDTH = 160
 def launch(ink, muted):
     x0 = min(bbox(river)[0], bbox(erp)[0]); y0 = min(bbox(river)[1], bbox(erp)[1])
     x1 = max(bbox(river)[2], bbox(erp)[2]); y1 = max(bbox(river)[3], bbox(erp)[3])
     w, h = x1 - x0, y1 - y0
-    pts = 140 / w
+    pts = SPLASH_WIDTH / w
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.3f} {y0:.3f} {w:.3f} {h:.3f}" '
             f'width="{w * pts:.1f}" height="{h * pts:.1f}"><path fill="{ink}" d="{river}"/>'
             f'<path fill="{muted}" d="{erp}"/></svg>')

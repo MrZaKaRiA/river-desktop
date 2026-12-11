@@ -166,14 +166,36 @@ struct UnreachableView: View {
     }
 }
 
-/// While the page loads: the wordmark on the shell's background (the same
-/// screen as the launch screen, so the hand-over does not flash).
+/// While the page loads: the SAME picture as the launch screen — the « LaunchWordmark »
+/// asset at its natural size, centred on the screen like UILaunchScreen — so the
+/// system screen hands over to this one without the wordmark moving or
+/// resizing. Only if the page takes a moment does a quiet spinner fade in
+/// under it (the wordmark stays put).
 struct LaunchCover: View {
+    @State private var slow = false
+
     var body: some View {
-        ZStack {
-            Color("ShellBackground").ignoresSafeArea()
-            Wordmark(layout: .stacked, height: 44)
-        }
-        .accessibilityElement(children: .combine)
+        Image("LaunchWordmark")
+            .accessibilityLabel(Text(verbatim: "RIVER ERP"))
+            .overlay(alignment: .bottom) {
+                ProgressView()
+                    .controlSize(.small)
+                    .tint(Color("Muted"))
+                    .offset(y: 56)
+                    .opacity(slow ? 1 : 0)
+                    .accessibilityHidden(!slow)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // Centred on the WHOLE screen, exactly as the launch screen is
+            // (UIImageRespectsSafeAreaInsets = false in App-Info.plist). Safe-area
+            // centring differs between the launch screen and the app — on the
+            // iPhone Duo's outer screen by ~40 pt — and the wordmark jumped.
+            .ignoresSafeArea()
+            .background { Color("ShellBackground").ignoresSafeArea() }
+            .environment(\.layoutDirection, .leftToRight) // a wordmark never mirrors
+            .task {
+                try? await Task.sleep(for: .milliseconds(900))
+                withAnimation(.easeIn(duration: 0.3)) { slow = true }
+            }
     }
 }
