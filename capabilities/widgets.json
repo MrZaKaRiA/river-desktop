@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widgets",
+  "description": "The desktop widgets (bundled widget.html): move their own frameless window. Their data comes from the app's widget commands; the RIVER server's pages get no IPC at all.",
+  "windows": ["widget-*"],
+  "permissions": ["core:window:allow-start-dragging"]
+}

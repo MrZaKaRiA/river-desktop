@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>RIVER</title>
+    <!--
+      A desktop widget (Windows, Linux): the phone's home-screen widget in a
+      small frameless window. Its blocks come from the app (src/widgets.rs),
+      which reads GET /api/mobile/home-widgets/{key} on the chosen server with
+      the app's session — every figure is the server's. Colours: the connect
+      page's neutrals, monochrome, light/dark from the system.
+    -->
+    <style>
+        :root {
+            --bg: #FFFFFF; --ink: #0A0A0B; --muted: #71717A; --line: #E4E4E7;
+            --hover: #F4F4F5; --bar: #0A0A0B; --bar-neg: #A1A1AA; --btn: #0A0A0B; --on-btn: #FFFFFF;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #111113; --ink: #FAFAFA; --muted: #A1A1AA; --line: #27272A;
+                --hover: #1C1C1F; --bar: #FAFAFA; --bar-neg: #52525B; --btn: #FAFAFA; --on-btn: #0A0A0B;
+            }
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+            font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex; flex-direction: column; overflow: hidden; user-select: none; cursor: default;
+        }
+        header { display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 12px; border-bottom: 1px solid var(--line); }
+        header .title { flex: 1; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .icon-btn {
+            appearance: none; border: 0; background: transparent; color: var(--muted);
+            width: 26px; height: 26px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .icon-btn:hover { background: var(--hover); color: var(--ink); }
+        .icon-btn[aria-pressed="true"] { color: var(--ink); background: var(--hover); }
+        .icon-btn svg { width: 15px; height: 15px; }
+        main { flex: 1; overflow: auto; padding: 4px 0; }
+        .block { padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+        .block:last-child { border-bottom: 0; }
+        .block:hover { background: var(--hover); }
+        .block h2 { margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+        .value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+        .caption { color: var(--muted); font-size: 12px; }
+        .lines { margin-top: 6px; }
+        .line { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; }
+        .line span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .line span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .chart { margin-top: 8px; height: 44px; width: 100%; display: block; }
+        footer { padding: 6px 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+        .empty { padding: 24px 16px; color: var(--muted); text-align: center; }
+        .pick label { display: flex; align-items: center; gap: 8px; padding: 6px 12px; cursor: pointer; }
+        .pick label:hover { background: var(--hover); }
+        .pick input { accent-color: var(--btn); }
+        .pick small { display: block; color: var(--muted); }
+        .actions { display: flex; gap: 8px; padding: 10px 12px; }
+        .actions button {
+            flex: 1; height: 32px; border-radius: 8px; border: 1px solid var(--line);
+            background: var(--bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+        }
+        .actions button.primary { background: var(--btn); color: var(--on-btn); border-color: var(--btn); }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <header data-tauri-drag-region>
+        <div class="title" id="title" data-tauri-drag-region>RIVER</div>
+        <button class="icon-btn" id="refresh" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        </button>
+        <button class="icon-btn" id="pin" type="button" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+        </button>
+        <button class="icon-btn" id="settings" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+        </button>
+        <button class="icon-btn" id="close" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+    </header>
+
+    <main id="blocks"></main>
+
+    <section id="picker" class="pick" hidden>
+        <div id="choices"></div>
+        <div class="actions">
+            <button type="button" id="cancel"></button>
+            <button type="button" class="primary" id="save"></button>
+        </div>
+    </section>
+
+    <footer id="foot"></footer>
+
+    <script>
+    (function () {
+        var T = {
+            fr: {
+                refresh: 'Actualiser', pin: 'Garder au premier plan', settings: 'Choisir les blocs', close: 'Retirer ce widget',
+                save: 'Enregistrer', cancel: 'Annuler', choose: 'Choisissez ce que ce widget affiche.',
+                updated: 'Mis à jour à {t}', loading: 'Chargement…', none: 'Aucun bloc choisi.',
+                offline: 'Hors ligne — dernières valeurs connues.', signed_out: 'Connectez-vous dans RIVER pour actualiser.',
+                outdated: 'Ce serveur RIVER ne propose pas encore les widgets.', no_server: "Choisissez d'abord votre serveur RIVER.",
+                refused: "Ces blocs ne sont pas disponibles pour votre compte.", catalogue_failed: 'Liste indisponible : connectez-vous dans RIVER puis réessayez.'
+            },
+            en: {
+                refresh: 'Refresh', pin: 'Keep on top', settings: 'Choose blocks', close: 'Remove this widget',
+                save: 'Save', cancel: 'Cancel', choose: 'Choose what this widget shows.',
+                updated: 'Updated at {t}', loading: 'Loading…', none: 'No block chosen.',
+                offline: 'Offline — last known values.', signed_out: 'Sign in to RIVER to refresh.',
+                outdated: 'This RIVER server does not offer widgets yet.', no_server: 'Choose your RIVER server first.',
+                refused: 'These blocks are not available to your account.', catalogue_failed: 'List unavailable: sign in to RIVER, then try again.'
+            },
+            ar: {
+                refresh: 'تحديث', pin: 'إبقاء في المقدمة', settings: 'اختيار الكتل', close: 'إزالة هذه الأداة',
+                save: 'حفظ', cancel: 'إلغاء', choose: 'اختر ما تعرضه هذه الأداة.',
+                updated: 'آخر تحديث {t}', loading: 'جارٍ التحميل…', none: 'لم يتم اختيار أي كتلة.',
+                offline: 'غير متصل — آخر القيم المعروفة.', signed_out: 'سجّل الدخول إلى RIVER للتحديث.',
+                outdated: 'خادم RIVER هذا لا يوفّر الأدوات بعد.', no_server: 'اختر خادم RIVER أولًا.',
+                refused: 'هذه الكتل غير متاحة لحسابك.', catalogue_failed: 'القائمة غير متاحة: سجّل الدخول إلى RIVER ثم أعد المحاولة.'
+            }
+        };
+        var lang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+        if (!T[lang]) lang = 'fr';
+        var t = T[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+
+        var invoke = window.__TAURI__.core.invoke;
+        var id = Number(new URLSearchParams(location.search).get('id'));
+        var $ = function (s) { return document.getElementById(s); };
+        var state = { keys: [], on_top: false };
+
+        ['refresh', 'pin', 'settings', 'close'].forEach(function (k) { $(k).title = t[k]; $(k).setAttribute('aria-label', t[k]); });
+        $('save').textContent = t.save;
+        $('cancel').textContent = t.cancel;
+
+        function el(tag, cls, text) {
+            var e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text != null) e.textContent = text;
+            return e;
+        }
+
+        var SVG = 'http://www.w3.org/2000/svg';
+        function chart(c) {
+            var pts = (c && c.points) || [];
+            if (pts.length < 2) return null;
+            var vals = pts.map(function (p) { return Number(p.value) || 0; });
+            var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([0]));
+            var span = (max - min) || 1, W = 100, H = 40;
+            var y = function (v) { return H - ((v - min) / span) * H; };
+            var svg = document.createElementNS(SVG, 'svg');
+            svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('class', 'chart');
+            if (c.kind === 'line') {
+                var d = vals.map(function (v, i) { return (i ? 'L' : 'M') + (i * W / (vals.length - 1)).toFixed(2) + ' ' + y(v).toFixed(2); }).join(' ');
+                var path = document.createElementNS(SVG, 'path');
+                path.setAttribute('d', d);
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke', 'var(--bar)');
+                path.setAttribute('stroke-width', '1.5');
+                path.setAttribute('vector-effect', 'non-scaling-stroke');
+                svg.appendChild(path);
+            } else {
+                var bw = W / vals.length, zero = y(0);
+                vals.forEach(function (v, i) {
+                    var r = document.createElementNS(SVG, 'rect');
+                    var top = Math.min(y(v), zero), h = Math.max(Math.abs(zero - y(v)), 0.6);
+                    r.setAttribute('x', (i * bw + bw * 0.15).toFixed(2));
+                    r.setAttribute('width', (bw * 0.7).toFixed(2));
+                    r.setAttribute('y', top.toFixed(2));
+                    r.setAttribute('height', h.toFixed(2));
+                    r.setAttribute('fill', v < 0 ? 'var(--bar-neg)' : 'var(--bar)');
+                    var tip = document.createElementNS(SVG, 'title');
+                    tip.textContent = (pts[i].label || '') + ' : ' + v;
+                    r.appendChild(tip);
+                    svg.appendChild(r);
+                });
+            }
+            return svg;
+        }
+
+        function block(s) {
+            var b = el('div', 'block');
+            b.appendChild(el('h2', '', s.title || ''));
+            if (s.value != null && s.value !== '') b.appendChild(el('div', 'value', String(s.value)));
+            if (s.caption) b.appendChild(el('div', 'caption', s.caption));
+            var lines = s.lines || [];
+            if (lines.length) {
+                var box = el('div', 'lines');
+                lines.forEach(function (l) {
+                    var row = el('div', 'line');
+                    row.appendChild(el('span', '', l.label != null ? String(l.label) : ''));
+                    row.appendChild(el('span', '', l.value != null ? String(l.value) : ''));
+                    box.appendChild(row);
+                });
+                b.appendChild(box);
+            }
+            var c = chart(s.chart);
+            if (c) b.appendChild(c);
+            if (s.link) b.onclick = function () { invoke('widget_open', { path: s.link }); };
+            return b;
+        }
+
+        function draw(v) {
+            if (!v || v.missing) return;
+            state.keys = v.keys || [];
+            state.on_top = !!v.on_top;
+            $('pin').setAttribute('aria-pressed', state.on_top ? 'true' : 'false');
+            var snaps = v.snaps || [];
+            $('title').textContent = snaps.length === 1 ? (snaps[0].title || 'RIVER') : 'RIVER';
+            var main = $('blocks');
+            main.textContent = '';
+            if (!state.keys.length) {
+                main.appendChild(el('div', 'empty', t.none));
+                openPicker();
+                return;
+            }
+            if (!snaps.length) {
+                main.appendChild(el('div', 'empty', v.note ? t[v.note] : (v.refused ? t.refused : t.loading)));
+            }
+            snaps.forEach(function (s) { main.appendChild(block(s)); });
+            var now = new Date();
+            var hhmm = now.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+            $('foot').textContent = v.note ? t[v.note] : (v.refused && !snaps.length ? t.refused : t.updated.replace('{t}', hhmm));
+        }
+        window.riverWidget = { draw: draw };
+
+        function openPicker() {
+            $('blocks').hidden = true;
+            $('picker').hidden = false;
+            var box = $('choices');
+            box.textContent = '';
+            box.appendChild(el('div', 'empty', t.loading));
+            $('foot').textContent = t.choose;
+            invoke('widget_catalogue').then(function (cat) {
+                box.textContent = '';
+                var list = (cat && cat.widgets) || [];
+                if (!list.length) {
+                    box.appendChild(el('div', 'empty', cat && cat.error ? (cat.error === 'outdated' ? t.outdated : t.catalogue_failed) : t.catalogue_failed));
+                    return;
+                }
+                list.filter(function (w) { return w.available || state.keys.indexOf(w.key) > -1; }).forEach(function (w) {
+                    var label = el('label');
+                    var input = el('input');
+                    input.type = 'checkbox';
+                    input.value = w.key;
+                    input.checked = state.keys.indexOf(w.key) > -1;
+                    var text = el('span', '', w.title || w.key);
+                    if (w.description) text.appendChild(el('small', '', w.description));
+                    label.appendChild(input);
+                    label.appendChild(text);
+                    box.appendChild(label);
+                });
+            });
+        }
+        function closePicker() {
+            $('picker').hidden = true;
+            $('blocks').hidden = false;
+        }
+
+        $('settings').onclick = function () { $('picker').hidden ? openPicker() : closePicker(); };
+        $('cancel').onclick = function () { closePicker(); load(); };
+        $('save').onclick = function () {
+            var keys = Array.prototype.map.call(document.querySelectorAll('#choices input:checked'), function (i) { return i.value; });
+            state.keys = keys;
+            closePicker();
+            $('blocks').textContent = '';
+            $('blocks').appendChild(el('div', 'empty', keys.length ? t.loading : t.none));
+            invoke('widget_save', { id: id, keys: keys });
+        };
+        $('refresh').onclick = function () { $('foot').textContent = t.loading; invoke('widget_state', { id: id }).then(draw); };
+        $('pin').onclick = function () {
+            state.on_top = !state.on_top;
+            $('pin').setAttribute('aria-pressed', state.on_top ? 'true' : 'false');
+            invoke('widget_pin', { id: id, onTop: state.on_top });
+        };
+        $('close').onclick = function () { invoke('widget_close', { id: id }); };
+
+        function load() {
+            invoke('widget_cached', { id: id }).then(function (v) {
+                draw(v);
+                if (v && v.keys && v.keys.length) invoke('widget_state', { id: id }).then(draw);
+            });
+        }
+        load();
+    })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+target/
+gen/
+# copied from public/mobile/index.html by build.rs
+web/index.html
