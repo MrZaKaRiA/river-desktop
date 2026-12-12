@@ -47,8 +47,10 @@ with `rivershell://` links, as on Android.
 ## Icons
 
 `icons/` is the owner's mark (`resources/brand/river-icon.png`, never redrawn)
-in black and white, made with the same ImageMagick step as
-`scripts/app-icon/render.cjs`. To regenerate:
+in black and white, from the tile `scripts/app-icon/render.cjs` writes
+(`resources/brand/river-tile-bw.png`, the stray left/top rim cut). To
+regenerate (run `node scripts/app-icon/render.cjs` first when the artwork
+changes):
 
 ```bash
 apps/desktop-rust/scripts/icons.sh
