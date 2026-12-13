@@ -67,15 +67,32 @@ pub fn looks_like_river(origin: &Url) -> bool {
         .unwrap_or(false)
 }
 
-/// HTTP with the system's TLS and certificate store (SChannel on Windows,
-/// OpenSSL on Linux): a company's own root or proxy certificate is trusted as
-/// in its browsers.
+/// HTTP over rustls (TLS 1.2 and 1.3 on every system: a server that accepts
+/// only TLS 1.3 is reached too, which the macOS and Windows 10 system TLS
+/// cannot do), with the system's own certificate checks
+/// (rustls-platform-verifier: Keychain, Windows store, the Linux CA bundle),
+/// so a company's own root or proxy certificate is trusted as in its browsers.
 pub fn agent() -> ureq::AgentBuilder {
     let builder = ureq::AgentBuilder::new();
-    match native_tls::TlsConnector::new() {
-        Ok(tls) => builder.tls_connector(std::sync::Arc::new(tls)),
-        Err(_) => builder,
+    match tls_config() {
+        Ok(tls) => builder.tls_config(std::sync::Arc::new(tls)),
+        Err(e) => {
+            eprintln!("[river] TLS set-up failed, using built-in roots: {e}");
+            builder
+        }
     }
+}
+
+// ring is the provider ureq's rustls already carries, and it builds on every
+// runner without CMake or NASM. Its rustls deprecation is about post-quantum
+// key exchange, which none of the servers RIVER talks to offers.
+#[allow(deprecated)]
+fn tls_config() -> Result<rustls::ClientConfig, rustls::Error> {
+    use rustls_platform_verifier::BuilderVerifierExt;
+    Ok(rustls::ClientConfig::builder_with_provider(std::sync::Arc::new(rustls::crypto::ring::default_provider()))
+        .with_safe_default_protocol_versions()?
+        .with_platform_verifier()?
+        .with_no_client_auth())
 }
 
 fn file(dir: &Path) -> PathBuf {
@@ -135,5 +152,31 @@ mod tests {
         clear(&dir);
         assert_eq!(load(&dir), None);
         let _ = fs::remove_dir_all(dir);
+    }
+}
+
+#[cfg(test)]
+mod live {
+    #[test]
+    #[ignore]
+    fn live_servers_answer() {
+        for h in ["https://river.mrzakaria.com", "https://riverdev.mrzakaria.com", "https://river.gmab.ma", "https://river.shi.co.ma"] {
+            let u = url::Url::parse(h).unwrap();
+            eprintln!("{h}: {}", super::looks_like_river(&u));
+            assert!(super::looks_like_river(&u), "{h} must answer");
+        }
+    }
+
+    /// The certificate checks stay on: a bad certificate is never accepted.
+    #[test]
+    #[ignore]
+    fn bad_certificates_are_refused() {
+        let agent = super::agent().build();
+        for h in ["https://expired.badssl.com/", "https://self-signed.badssl.com/", "https://wrong.host.badssl.com/", "https://untrusted-root.badssl.com/"] {
+            let r = agent.get(h).call();
+            eprintln!("{h}: {}", if r.is_err() { "refused" } else { "ACCEPTED" });
+            assert!(r.is_err(), "{h} must be refused");
+        }
+        assert!(agent.get("https://tls-v1-2.badssl.com:1012/").call().is_ok(), "TLS 1.2 still works");
     }
 }

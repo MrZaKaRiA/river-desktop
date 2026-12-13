@@ -19,6 +19,8 @@ The server is `river`.
   keeps the address (`server.json` in the app's config folder) and from then
   on opens it; your server's own login page does user, password and 2FA.
   HTTPS only. **RIVER › Changer de serveur** forgets it.
+  TLS 1.2 and 1.3, with the system's certificate checks (rustls with the
+  platform verifier), so a server that accepts only TLS 1.3 is reached too.
 - **Unreachable server:** the « Serveur injoignable » page with *Réessayer* /
   *Changer d'adresse*.
 - **External links** open in the default browser; mail, phone and WhatsApp
