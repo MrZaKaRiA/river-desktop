@@ -1,7 +1,7 @@
 //! RIVER ERP for the desktop (Windows, Linux; macOS for development).
 //!
 //! One window on the user's own RIVER server. The first launch shows the
-//! phone apps' connect page (public/mobile/index.html, bundled as is): the
+//! phone apps' connect page (web/index.html, bundled as is): the
 //! person types the address, the shell checks that a RIVER server answers
 //! there (`/ready`) and keeps it; from then on the window opens that server
 //! and its own login page does the user, password and 2FA.

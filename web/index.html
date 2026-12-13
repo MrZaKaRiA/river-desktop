@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>RIVER ERP</title>
+    <!--
+      The Android/iOS shell's own page (Capacitor webDir — nothing else of the
+      app is bundled). Nothing points at a fixed server: this page asks for
+      the RIVER address, the shell checks that a RIVER server answers there
+      (its /ready endpoint) and keeps it, and from then on the app opens that
+      server — its own login page does the user, password and 2FA.
+
+      The same page is shown when the saved server cannot be reached
+      (?state=unreachable&url=…), with « Réessayer » and « Changer d'adresse ».
+
+      It talks to the shell with rivershell:// links (see RiverShellPlugin):
+      they work here even where the Capacitor bridge is not injected.
+      Colours: the web app's neutrals (--bg-primary fallbacks in useTheme.js),
+      monochrome, light/dark from the system.
+    -->
+    <style>
+        :root {
+            --bg: #F9FAFB; --surface: #FFFFFF; --ink: #0A0A0B; --muted: #71717A;
+            --line: #E4E4E7; --danger: #B91C1C; --btn: #0A0A0B; --on-btn: #FFFFFF;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #050505; --surface: #111113; --ink: #FAFAFA; --muted: #A1A1AA;
+                --line: #27272A; --danger: #F87171; --btn: #FAFAFA; --on-btn: #0A0A0B;
+            }
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: var(--bg); color: var(--ink);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            /* The web app's own rule (resources/css/app.css --safe-*): Capacitor's
+               SystemBars injects --safe-area-inset-* on the WebViews where
+               env() reads 0, so those come first; env() covers iOS. */
+            --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+            --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+            --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+            --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+            padding: max(24px, var(--safe-top)) max(20px, var(--safe-right))
+                     max(24px, var(--safe-bottom)) max(20px, var(--safe-left));
+            min-height: 100dvh;
+        }
+        main { width: 100%; max-width: 420px; }
+        .mark { width: 72px; height: 72px; margin: 0 0 16px; }
+        .mark svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28)); }
+        [dir="rtl"] .mark { margin-inline-start: auto; }
+        .wordmark { font-weight: 900; font-size: 34px; letter-spacing: -0.045em; margin: 0 0 28px; }
+        .wordmark span { font-weight: 700; color: var(--muted); letter-spacing: 0; margin-inline-start: 8px; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; }
+        h1 { font-size: 17px; margin: 0 0 6px; }
+        p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+        label { display: block; font-size: 13px; font-weight: 600; margin: 18px 0 6px; }
+        input {
+            width: 100%; height: 48px; padding: 0 14px; font-size: 16px;
+            border: 1px solid var(--line); border-radius: 10px;
+            background: var(--bg); color: var(--ink); outline: none;
+        }
+        input:focus-visible { border-color: var(--ink); }
+        button {
+            appearance: none; border: 1px solid var(--line); cursor: pointer;
+            height: 48px; width: 100%; border-radius: 10px; font-size: 15px; font-weight: 600;
+            background: var(--surface); color: var(--ink); margin-top: 10px;
+        }
+        button.primary { background: var(--btn); color: var(--on-btn); border-color: var(--btn); margin-top: 16px; }
+        button:disabled { opacity: .55; cursor: default; }
+        .error { color: var(--danger); font-size: 13px; margin-top: 10px; min-height: 18px; }
+        .hint { font-size: 12px; margin-top: 18px; }
+        [hidden] { display: none !important; }
+        [dir="rtl"] .wordmark { direction: ltr; text-align: right; }
+    </style>
+</head>
+<body>
+    <main>
+        <!-- The RIVER mark, written here by scripts/app-icon/render.cjs (this page ships inside the app: no fetch) -->
+        <div class="mark"><!-- river-mark:start --><img src="data:image/webp;base64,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" alt="" width="72" height="72"><!-- river-mark:end --></div>
+        <div class="wordmark">RIVER<span>ERP</span></div>
+
+        <form id="connect" class="card" novalidate>
+            <h1 data-t="title"></h1>
+            <p data-t="intro"></p>
+            <label for="url" data-t="label"></label>
+            <input id="url" name="url" type="url" inputmode="url" autocomplete="url"
+                   autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" required>
+            <div class="error" id="error" role="alert"></div>
+            <button class="primary" type="submit" id="go" data-t="connect"></button>
+            <p class="hint" data-t="hint"></p>
+        </form>
+
+        <section id="unreachable" class="card" hidden>
+            <h1 data-t="down_title"></h1>
+            <p id="down_text"></p>
+            <button class="primary" type="button" id="retry" data-t="retry"></button>
+            <button type="button" id="change" data-t="change"></button>
+        </section>
+    </main>
+
+    <script>
+    (function () {
+        var T = {
+            fr: {
+                title: 'Votre espace RIVER',
+                intro: "Saisissez l'adresse de votre RIVER. Vous vous connecterez ensuite avec votre identifiant, votre mot de passe et, si votre compte l'utilise, la validation en deux étapes.",
+                label: 'Adresse du serveur',
+                placeholder: 'erp.votre-societe.ma',
+                connect: 'Continuer',
+                checking: 'Vérification…',
+                hint: "Pour changer d'adresse plus tard : « Changer de serveur » sous la connexion, ou appui long sur l'icône RIVER ERP.",
+                invalid: 'Saisissez une adresse comme erp.votre-societe.ma (https uniquement).',
+                not_river: "Aucun serveur RIVER ne répond à cette adresse. Vérifiez-la et votre connexion.",
+                down_title: 'Serveur injoignable',
+                down_text: "{url} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.",
+                retry: 'Réessayer',
+                change: "Changer d'adresse"
+            },
+            en: {
+                title: 'Your RIVER workspace',
+                intro: "Enter your RIVER address. You will then sign in with your username, your password and, if your account uses it, two-step verification.",
+                label: 'Server address',
+                placeholder: 'erp.your-company.com',
+                connect: 'Continue',
+                checking: 'Checking…',
+                hint: 'To change the address later: “Change server” under the sign-in, or long-press the RIVER ERP icon.',
+                invalid: 'Enter an address such as erp.your-company.com (https only).',
+                not_river: 'No RIVER server answers at this address. Check it and your connection.',
+                down_title: 'Server unreachable',
+                down_text: '{url} is not answering. Check your internet connection, then try again.',
+                retry: 'Try again',
+                change: 'Change address'
+            },
+            ar: {
+                title: 'مساحة RIVER الخاصة بك',
+                intro: 'أدخل عنوان RIVER الخاص بك. ستسجّل الدخول بعد ذلك باسم المستخدم وكلمة المرور، وبالتحقق بخطوتين إن كان حسابك يستخدمه.',
+                label: 'عنوان الخادم',
+                placeholder: 'erp.your-company.ma',
+                connect: 'متابعة',
+                checking: 'جارٍ التحقق…',
+                hint: 'لتغيير العنوان لاحقًا: «تغيير الخادم» أسفل تسجيل الدخول، أو اضغط مطولًا على أيقونة RIVER ERP.',
+                invalid: 'أدخل عنوانًا مثل erp.your-company.ma (https فقط).',
+                not_river: 'لا يوجد خادم RIVER يجيب على هذا العنوان. تحقّق منه ومن اتصالك.',
+                down_title: 'تعذّر الوصول إلى الخادم',
+                down_text: '{url} لا يستجيب. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.',
+                retry: 'إعادة المحاولة',
+                change: 'تغيير العنوان'
+            }
+        };
+        var lang = (navigator.language || 'fr').slice(0, 2).toLowerCase();
+        if (!T[lang]) lang = 'fr';
+        var t = T[lang];
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        Array.prototype.forEach.call(document.querySelectorAll('[data-t]'), function (el) {
+            el.textContent = t[el.getAttribute('data-t')];
+        });
+
+        var form = document.getElementById('connect');
+        var input = document.getElementById('url');
+        var go = document.getElementById('go');
+        var error = document.getElementById('error');
+        var LAST = 'river.shell.last-server';
+        input.placeholder = t.placeholder;
+        try { input.value = localStorage.getItem(LAST) || ''; } catch (e) { /* no storage */ }
+
+        function busy(on) {
+            go.disabled = on;
+            input.disabled = on;
+            go.textContent = on ? t.checking : t.connect;
+        }
+
+        // Called by the shell (RiverShellPlugin.connectFailed).
+        window.riverConnectFailed = function (reason) {
+            busy(false);
+            error.textContent = t[reason] || t.not_river;
+            input.focus();
+        };
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var v = input.value.trim().replace(/\/+$/, '');
+            if (!v || /^http:\/\//i.test(v) || !/\./.test(v)) {
+                window.riverConnectFailed('invalid');
+                return;
+            }
+            error.textContent = '';
+            try { localStorage.setItem(LAST, v); } catch (err) { /* no storage */ }
+            busy(true);
+            location.href = 'rivershell://connect?url=' + encodeURIComponent(v);
+        });
+
+        var params = new URLSearchParams(location.search);
+        if (params.get('state') === 'unreachable') {
+            form.hidden = true;
+            document.getElementById('unreachable').hidden = false;
+            var host = (params.get('url') || '').replace(/^https:\/\//, '');
+            document.getElementById('down_text').textContent = t.down_text.replace('{url}', host);
+            document.getElementById('retry').onclick = function () { location.href = 'rivershell://retry'; };
+            document.getElementById('change').onclick = function () { location.href = 'rivershell://change-server'; };
+        }
+
+        // The splash stays until this page is up (no bridge here = it times out by itself).
+        try { window.Capacitor && window.Capacitor.nativePromise && window.Capacitor.nativePromise('SplashScreen', 'hide', {}); } catch (e) { /* no bridge */ }
+    })();
+    </script>
+</body>
+</html>

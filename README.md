@@ -1,16 +1,21 @@
-# RIVER ERP — Windows & Linux app (Rust)
+# RIVER ERP — desktop app (Windows, Linux, macOS)
 
-The desktop app for **Windows and Linux**, written in Rust with
-[Tauri 2](https://v2.tauri.app) (a Rust core over the system webview: WebView2
-on Windows, WebKitGTK on Linux). macOS, iPhone/iPad and Android keep their own
-native apps; the macOS build (`.app`/`.dmg`) is the same code, see
-[macOS](#macos) below.
+The RIVER ERP desktop app, written in Rust with [Tauri 2](https://v2.tauri.app)
+(a Rust core over the system webview: WebView2 on Windows, WebKitGTK on Linux,
+WebKit on macOS). It opens your own RIVER server.
+
+**Download:** [Releases](../../releases/latest): Windows (`-setup.exe` or
+`.msi`), Linux (`.AppImage` or `.deb`), macOS Apple Silicon (`.dmg`).
+
+The other apps have their own repositories: iPhone, iPad and Mac with
+widgets and Siri in `river-erp-ios`, Android in `river-erp-android-cotlin`.
+The server is `river`.
 
 ## What it does
 
 - **Your own server.** On first launch it asks for your RIVER address, the
-  same page as the phone apps (`public/mobile/index.html`, copied in at build
-  time by `build.rs`). It checks that a RIVER server answers there (`/ready`),
+  same page as the phone apps (`web/index.html`, a copy of the RIVER repo's
+  `public/mobile/index.html`: `scripts/sync-connect-page.sh <river>` refreshes it). It checks that a RIVER server answers there (`/ready`),
   keeps the address (`server.json` in the app's config folder) and from then
   on opens it; your server's own login page does user, password and 2FA.
   HTTPS only. **RIVER › Changer de serveur** forgets it.
@@ -75,7 +80,7 @@ regenerate (run `node scripts/app-icon/render.cjs` first when the artwork
 changes):
 
 ```bash
-apps/desktop-rust/scripts/icons.sh
+scripts/icons.sh
 ```
 
 ## macOS
@@ -89,7 +94,7 @@ apps/desktop-rust/scripts/icons.sh
   mousedown on the bar's empty area (double click zooms). Those two window
   commands (`start_dragging`, `toggle_maximize`) are granted at run time to the
   person's own server origin only (`bridge::allow_server`), with the bridge.
-- **Build:** `apps/desktop-rust/scripts/mac-app.sh` (= `cargo tauri build --bundles app`),
+- **Build:** `scripts/mac-app.sh` (= `cargo tauri build --bundles app`),
   or `cargo tauri build --bundles dmg` for the installer.
 - **Signature.** Without the paid Apple Developer Program the app is signed
   ad hoc (`bundle.macOS.signingIdentity: "-"`): the whole bundle is sealed, so
@@ -106,7 +111,7 @@ apps/desktop-rust/scripts/icons.sh
   1. sign with the paid team's *Developer ID Application* identity
      (`APPLE_SIGNING_IDENTITY` for Tauri) and a provisioning profile that has
      the Associated Domains capability for `ma.river.erp`;
-  2. build with `RIVER_APPLE_ASSOCIATED_DOMAINS=1 apps/desktop-rust/scripts/mac-app.sh`
+  2. build with `RIVER_APPLE_ASSOCIATED_DOMAINS=1 scripts/mac-app.sh`
      (adds `Entitlements.associated-domains.plist`: `webcredentials:` for the
      licensed client domains and their apex);
   3. set `RIVER_APPLE_TEAM_ID=<TEAMID>` in each server's `.env`, so it serves
@@ -132,7 +137,6 @@ Installers: `target\release\bundle\msi\*.msi` and `target\release\bundle\nsis\*-
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf libayatana-appindicator3-dev
 cargo install tauri-cli --version '^2' --locked
-cd apps/desktop-rust
 cargo tauri build --bundles appimage,deb
 ```
 
@@ -140,16 +144,16 @@ Installers: `target/release/bundle/appimage/*.AppImage` and `target/release/bund
 
 ## Build without a Windows or Linux machine
 
-`.github/workflows/desktop-rust-build.yml` builds both on GitHub's runners.
-It is **manual only**: Actions → « Desktop app — Windows & Linux (Rust) » →
-Run workflow. The installers are in the run's artifacts. The builds are
-unsigned. To sign, add the certificate as a repository secret and wire it in
-the workflow; never commit it.
+`.github/workflows/build.yml` builds Windows, Linux and macOS on GitHub's
+runners. It runs only when started: Actions → « build » → Run workflow (the
+installers are in the run's artifacts), or by pushing a tag `vX.Y.Z`, which
+also publishes them as that version's Release. The builds are unsigned
+(macOS: signed ad hoc). To sign, add the certificate as a repository secret
+and wire it in the workflow; never commit it.
 
 ## Develop
 
 ```bash
-cd apps/desktop-rust
 cargo clippy --all-targets -- -D warnings && cargo test
 RIVER_SERVER_URL=http://127.0.0.1:8000 cargo tauri dev   # debug builds only: opens a local server, http allowed
 ```
