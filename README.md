@@ -1,16 +1,11 @@
-# RIVER ERP — desktop app (Windows, Linux)
+# RIVER ERP — desktop app (Windows, Linux, macOS)
 
 The RIVER ERP desktop app, written in Rust with [Tauri 2](https://v2.tauri.app)
 (a Rust core over the system webview: WebView2 on Windows, WebKitGTK on Linux,
 WebKit on macOS). It opens your own RIVER server.
 
 **Download:** [Releases](../../releases/latest): Windows (`-setup.exe` or
-`.msi`), Linux (`.AppImage` or `.deb`).
-
-**Mac:** there is one RIVER app for Mac, the native one with widgets, from
-[river-erp-ios](https://github.com/MrZaKaRiA/river-erp-ios/releases/latest).
-This project releases no Mac build, so the two never share the Mac's
-`ma.river.erp` identity.
+`.msi`), Linux (`.AppImage` or `.deb`), macOS Apple Silicon (`.dmg`).
 
 The other apps have their own repositories: iPhone, iPad and Mac with
 widgets and Siri in `river-erp-ios`, Android in `river-erp-android-cotlin`.
@@ -96,7 +91,7 @@ changes):
 scripts/icons.sh
 ```
 
-## macOS (development only, never released)
+## macOS
 
 - **No title bar.** The window uses Tauri's overlay title bar
   (`TitleBarStyle::Overlay`, hidden title): the close/minimise/zoom buttons sit
@@ -157,10 +152,11 @@ Installers: `target/release/bundle/appimage/*.AppImage` and `target/release/bund
 
 ## Build without a Windows or Linux machine
 
-`.github/workflows/build.yml` builds Windows and Linux on GitHub's
+`.github/workflows/build.yml` builds Windows, Linux and macOS on GitHub's
 runners. It runs only when started: Actions → « build » → Run workflow (the
 installers are in the run's artifacts), or by pushing a tag `vX.Y.Z`, which
-also publishes them as that version's Release. The builds are unsigned. To sign, add the certificate as a repository secret
+also publishes them as that version's Release. The builds are unsigned
+(macOS: signed ad hoc). To sign, add the certificate as a repository secret
 and wire it in the workflow; never commit it.
 
 ## Develop

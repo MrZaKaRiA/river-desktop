@@ -3,7 +3,7 @@ name: build
 # Builds the RIVER ERP desktop app (Tauri 2, Rust) into installers:
 #   Windows: setup .exe (NSIS) and .msi (WiX, French and English)
 #   Linux:   .AppImage and .deb
-#   No Mac build: the Mac app is the native one, with widgets (river-erp-ios).
+#   macOS:   .dmg (Apple Silicon), signed ad hoc
 #
 # Runs only when started:
 #   • Actions → build → Run workflow: the installers are in the run's artifacts.
@@ -31,6 +31,8 @@ jobs:
             bundles: msi,nsis
           - os: ubuntu-22.04
             bundles: appimage,deb
+          - os: macos-latest
+            bundles: dmg
     steps:
       - uses: actions/checkout@v4
 
@@ -80,6 +82,7 @@ jobs:
             target/release/bundle/nsis/*.exe
             target/release/bundle/appimage/*.AppImage
             target/release/bundle/deb/*.deb
+            target/release/bundle/dmg/*.dmg
           if-no-files-found: error
           retention-days: 14
 
@@ -107,6 +110,7 @@ jobs:
           cp "$(f '*_en-US.msi')"     "out/RIVER-ERP-$V-windows-x64-en.msi"
           cp "$(f '*.AppImage')"      "out/RIVER-ERP-$V-linux-x86_64.AppImage"
           cp "$(f '*.deb')"           "out/RIVER-ERP-$V-linux-amd64.deb"
+          cp "$(f '*.dmg')"           "out/RIVER-ERP-$V-macos-apple-silicon.dmg"
           (cd out && sha256sum * > SHA256SUMS.txt)
           ls -la out
 
@@ -116,4 +120,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" out/* -R "$GITHUB_REPOSITORY" \
             --title "RIVER ERP ${GITHUB_REF_NAME#v}" \
-            --notes "Windows: \`-setup.exe\` (or \`.msi\`). Linux: \`.AppImage\` or \`.deb\`. Mac: the native RIVER app with widgets, https://github.com/MrZaKaRiA/river-erp-ios/releases/latest"
+            --notes "Windows: \`-setup.exe\` (or \`.msi\`). Linux: \`.AppImage\` or \`.deb\`. macOS Apple Silicon: \`.dmg\`. On a Mac, the first launch asks once: System Settings › Privacy & Security › Open Anyway (the app is not notarized)."
