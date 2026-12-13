@@ -113,8 +113,10 @@
                 connect: 'Continuer',
                 checking: 'Vérification…',
                 hint: "Pour changer d'adresse plus tard : « Changer de serveur » sous la connexion, ou appui long sur l'icône RIVER ERP.",
-                invalid: 'Saisissez une adresse comme erp.votre-societe.ma (https uniquement).',
-                not_river: "Aucun serveur RIVER ne répond à cette adresse. Vérifiez-la et votre connexion.",
+                invalid: 'Saisissez l\'adresse de votre RIVER, par exemple erp.votre-societe.ma.',
+                not_river: "Un serveur répond à cette adresse, mais ce n'est pas RIVER. Vérifiez l'adresse.",
+                unreachable: "Rien ne répond à cette adresse. Vérifiez-la et votre connexion.",
+                certificate: "Le certificat de sécurité de ce serveur n'est pas reconnu (expiré, auto-signé ou pour un autre nom). Demandez à votre administrateur, ou installez le certificat de votre société sur cet appareil.",
                 down_title: 'Serveur injoignable',
                 down_text: "{url} ne répond pas. Vérifiez votre connexion Internet, puis réessayez.",
                 retry: 'Réessayer',
@@ -128,8 +130,10 @@
                 connect: 'Continue',
                 checking: 'Checking…',
                 hint: 'To change the address later: “Change server” under the sign-in, or long-press the RIVER ERP icon.',
-                invalid: 'Enter an address such as erp.your-company.com (https only).',
-                not_river: 'No RIVER server answers at this address. Check it and your connection.',
+                invalid: 'Enter your RIVER address, for example erp.your-company.com.',
+                not_river: 'A server answers at this address, but it is not RIVER. Check the address.',
+                unreachable: 'Nothing answers at this address. Check it and your connection.',
+                certificate: "This server's security certificate is not trusted (expired, self-signed or for another name). Ask your administrator, or install your company's certificate on this device.",
                 down_title: 'Server unreachable',
                 down_text: '{url} is not answering. Check your internet connection, then try again.',
                 retry: 'Try again',
@@ -143,8 +147,10 @@
                 connect: 'متابعة',
                 checking: 'جارٍ التحقق…',
                 hint: 'لتغيير العنوان لاحقًا: «تغيير الخادم» أسفل تسجيل الدخول، أو اضغط مطولًا على أيقونة RIVER ERP.',
-                invalid: 'أدخل عنوانًا مثل erp.your-company.ma (https فقط).',
-                not_river: 'لا يوجد خادم RIVER يجيب على هذا العنوان. تحقّق منه ومن اتصالك.',
+                invalid: 'أدخل عنوان RIVER الخاص بك، مثل erp.your-company.ma.',
+                not_river: 'يجيب خادم على هذا العنوان، لكنه ليس RIVER. تحقّق من العنوان.',
+                unreachable: 'لا شيء يجيب على هذا العنوان. تحقّق منه ومن اتصالك.',
+                certificate: 'شهادة الأمان لهذا الخادم غير موثوقة (منتهية أو موقّعة ذاتيًا أو لاسم آخر). اسأل المسؤول، أو ثبّت شهادة شركتك على هذا الجهاز.',
                 down_title: 'تعذّر الوصول إلى الخادم',
                 down_text: '{url} لا يستجيب. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.',
                 retry: 'إعادة المحاولة',
@@ -184,7 +190,9 @@
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var v = input.value.trim().replace(/\/+$/, '');
-            if (!v || /^http:\/\//i.test(v) || !/\./.test(v)) {
+            // Any address where RIVER runs: http or https, a name with or without a
+            // dot, an IP, a port. The app checks it (and follows redirects).
+            if (!v || /\s/.test(v)) {
                 window.riverConnectFailed('invalid');
                 return;
             }
@@ -198,7 +206,7 @@
         if (params.get('state') === 'unreachable') {
             form.hidden = true;
             document.getElementById('unreachable').hidden = false;
-            var host = (params.get('url') || '').replace(/^https:\/\//, '');
+            var host = (params.get('url') || '').replace(/^https?:\/\//, '');
             document.getElementById('down_text').textContent = t.down_text.replace('{url}', host);
             document.getElementById('retry').onclick = function () { location.href = 'rivershell://retry'; };
             document.getElementById('change').onclick = function () { location.href = 'rivershell://change-server'; };

@@ -18,9 +18,15 @@ The server is `river`.
   `public/mobile/index.html`: `scripts/sync-connect-page.sh <river>` refreshes it). It checks that a RIVER server answers there (`/ready`),
   keeps the address (`server.json` in the app's config folder) and from then
   on opens it; your server's own login page does user, password and 2FA.
-  HTTPS only. **RIVER › Changer de serveur** forgets it.
-  TLS 1.2 and 1.3, with the system's certificate checks (rustls with the
-  platform verifier), so a server that accepts only TLS 1.3 is reached too.
+  Any address where RIVER runs is accepted: https or http, a name with or
+  without a dot, an IP, a port, with or without a path (`src/server.rs`).
+  Typed without a scheme it tries https, then http; redirects are followed
+  and the address RIVER finally answers at is kept (`http://x` → `https://x`).
+  RIVER is recognised by `/ready`, or by its sign-in page when `/ready` is
+  blocked. TLS 1.2 and 1.3, with the system's certificate checks (rustls with
+  the platform verifier). A refusal says why: nothing answers, it is not
+  RIVER, or the certificate is not trusted. **RIVER › Changer de serveur**
+  forgets it.
 - **Unreachable server:** the « Serveur injoignable » page with *Réessayer* /
   *Changer d'adresse*.
 - **External links** open in the default browser; mail, phone and WhatsApp

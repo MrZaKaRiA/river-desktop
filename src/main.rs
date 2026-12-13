@@ -209,13 +209,12 @@ fn unreachable_page(origin: &Url) -> Url {
     local_page(&query)
 }
 
-/// `RIVER_SERVER_URL` opens a server without the question — debug builds only
-/// (a developer's own machine, where http://127.0.0.1 is allowed).
+/// `RIVER_SERVER_URL` opens a server without the question — debug builds only.
 fn dev_override() -> Option<Url> {
     if !cfg!(debug_assertions) {
         return None;
     }
-    std::env::var("RIVER_SERVER_URL").ok().and_then(|v| server::normalise(&v, true))
+    std::env::var("RIVER_SERVER_URL").ok().and_then(|v| server::normalise(&v))
 }
 
 fn main_window(app: &AppHandle) -> Option<WebviewWindow> {
@@ -254,13 +253,15 @@ fn shell_link(app: &AppHandle, url: &Url) {
     match url.host_str().unwrap_or("") {
         "connect" => {
             let typed = param("url").unwrap_or_default();
-            let Some(origin) = server::normalise(&typed, dev_override().is_some()) else {
+            if server::candidates(&typed).is_empty() {
                 connect_failed(app, "invalid");
                 return;
-            };
+            }
             let app = app.clone();
             std::thread::spawn(move || {
-                if server::looks_like_river(&origin) {
+                // The origin RIVER finally answers at (http://x → https://x).
+                let found = server::check(&typed);
+                if let server::Check::River(origin) = found {
                     let shell = app.state::<Shell>();
                     if let Err(e) = server::save(&shell.config_dir, &origin) {
                         eprintln!("[river] could not keep the address: {e}");
@@ -269,7 +270,7 @@ fn shell_link(app: &AppHandle, url: &Url) {
                     bridge::allow_server(&app, &origin);
                     go(&app, origin);
                 } else {
-                    connect_failed(&app, "not_river");
+                    connect_failed(&app, found.reason());
                 }
             });
         }
