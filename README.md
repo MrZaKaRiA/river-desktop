@@ -130,7 +130,7 @@ Installers: `target\release\bundle\msi\*.msi` and `target\release\bundle\nsis\*-
 ## Build on Linux (Debian/Ubuntu)
 
 ```bash
-sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf
+sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev librsvg2-dev patchelf libayatana-appindicator3-dev
 cargo install tauri-cli --version '^2' --locked
 cd apps/desktop-rust
 cargo tauri build --bundles appimage,deb
