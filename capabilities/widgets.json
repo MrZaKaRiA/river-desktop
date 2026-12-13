@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widgets",
+  "description": "The desktop widgets (bundled widget.html): move their own frameless window and call the widget commands. The RIVER server's pages get only river_shell (bridge.rs).",
+  "windows": [
+    "widget-*"
+  ],
+  "permissions": [
+    "core:window:allow-start-dragging",
+    "allow-widget-cached",
+    "allow-widget-state",
+    "allow-widget-catalogue",
+    "allow-widget-save",
+    "allow-widget-pin",
+    "allow-widget-close",
+    "allow-widget-open"
+  ]
+}

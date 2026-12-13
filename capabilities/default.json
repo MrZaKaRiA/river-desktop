@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Nothing for the bundled connect page: it talks to the shell with rivershell:// links. The chosen RIVER server gets river_shell at run time (bridge::allow_server); the widget windows their own commands (widgets.json).",
+  "windows": [],
+  "permissions": []
+}

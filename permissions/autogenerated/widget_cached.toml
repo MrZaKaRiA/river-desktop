@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-widget-cached"
+description = "Enables the widget_cached command without any pre-configured scope."
+commands.allow = ["widget_cached"]
+
+[[permission]]
+identifier = "deny-widget-cached"
+description = "Denies the widget_cached command without any pre-configured scope."
+commands.deny = ["widget_cached"]
