@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-river-shell"
+description = "Enables the river_shell command without any pre-configured scope."
+commands.allow = ["river_shell"]
+
+[[permission]]
+identifier = "deny-river-shell"
+description = "Denies the river_shell command without any pre-configured scope."
+commands.deny = ["river_shell"]

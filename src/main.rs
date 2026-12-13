@@ -8,11 +8,14 @@
 //!
 //! The connect page talks to the shell with `rivershell://` links, exactly as
 //! on Android (RiverShellPlugin.shellLink): `connect?url=`, `retry`,
-//! `change-server`, plus `open?url=` for an external link. No page — neither
-//! the bundled one nor the server's — gets any Tauri command (but on macOS,
-//! where the server's own top bar moves and zooms the window: `allow_window_drag`).
+//! `change-server`, plus `open?url=` for an external link. The server's pages
+//! get the phone apps' bridge (bridge.rs: one command, `river_shell`, allowed
+//! to the chosen server only; on macOS also moving the window by its top bar).
+//! `rivererp://open?path=…`, `rivererp://palette` and `rivererp://change-server`
+//! work as on iOS.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod bridge;
 mod server;
 mod widgets;
 
@@ -21,6 +24,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem, Submenu};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri_plugin_deep_link::DeepLinkExt;
 use tauri::webview::{DownloadEvent, NewWindowResponse, PageLoadEvent};
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 use tauri_plugin_opener::OpenerExt;
@@ -50,7 +55,7 @@ const LINK_SCRIPT: &str = r#"(function () {
 /// three buttons. `river-desktop-mac` on <html> is what the web app's CSS reads
 /// (padding for the buttons); a mousedown on the bar's empty area starts the
 /// native drag, a double click zooms, as a title bar would. The two commands
-/// are allowed to this server's origin only (`allow_window_drag`).
+/// are allowed to this server's origin only (bridge::allow_server).
 #[cfg(target_os = "macos")]
 const MAC_SCRIPT: &str = r#"(function () {
   var mark = function () { document.documentElement.classList.add('river-desktop-mac'); };
@@ -77,14 +82,16 @@ pub struct Shell {
     /// Where server.json lives.
     pub config_dir: PathBuf,
     popups: AtomicUsize,
-    /// Origins the window may be dragged from (macOS; see `allow_window_drag`).
-    #[cfg(target_os = "macos")]
-    dragging: Mutex<std::collections::HashSet<String>>,
+    /// Origins given the bridge this run (bridge::allow_server).
+    pub allowed: Mutex<std::collections::HashSet<String>>,
 }
 
 impl Shell {
     pub fn origin(&self) -> Option<Url> {
         self.origin.lock().ok().and_then(|o| o.clone())
+    }
+    pub fn next_popup(&self) -> usize {
+        self.popups.fetch_add(1, Ordering::Relaxed)
     }
     fn set_origin(&self, origin: Option<Url>) {
         if let Ok(mut o) = self.origin.lock() {
@@ -110,7 +117,7 @@ fn lang() -> Lang {
     }
 }
 
-fn word(key: &str) -> &'static str {
+pub fn word(key: &str) -> &'static str {
     match (lang(), key) {
         (Lang::Fr, "change") => "Changer de serveur",
         (Lang::En, "change") => "Change server",
@@ -139,6 +146,36 @@ fn word(key: &str) -> &'static str {
         (Lang::Fr, "show_widgets") => "Afficher les widgets",
         (Lang::En, "show_widgets") => "Show the widgets",
         (Lang::Ar, "show_widgets") => "إظهار الأدوات",
+        (Lang::Fr, "file") => "Fichier",
+        (Lang::En, "file") => "File",
+        (Lang::Ar, "file") => "ملف",
+        (Lang::Fr, "new") => "Nouveau",
+        (Lang::En, "new") => "New",
+        (Lang::Ar, "new") => "جديد",
+        (Lang::Fr, "new_empty") => "Vos actions rapides apparaîtront ici",
+        (Lang::En, "new_empty") => "Your Quick actions will appear here",
+        (Lang::Ar, "new_empty") => "ستظهر إجراءاتك السريعة هنا",
+        (Lang::Fr, "search") => "Rechercher dans RIVER…",
+        (Lang::En, "search") => "Search RIVER…",
+        (Lang::Ar, "search") => "البحث في RIVER…",
+        (Lang::Fr, "back") => "Précédent",
+        (Lang::En, "back") => "Back",
+        (Lang::Ar, "back") => "رجوع",
+        (Lang::Fr, "forward") => "Suivant",
+        (Lang::En, "forward") => "Forward",
+        (Lang::Ar, "forward") => "تقدّم",
+        (Lang::Fr, "open") => "Ouvrir RIVER",
+        (Lang::En, "open") => "Open RIVER",
+        (Lang::Ar, "open") => "فتح RIVER",
+        (Lang::Fr, "quit") => "Quitter RIVER",
+        (Lang::En, "quit") => "Quit RIVER",
+        (Lang::Ar, "quit") => "إنهاء RIVER",
+        (Lang::Fr, "quick_actions") => "Actions rapides",
+        (Lang::En, "quick_actions") => "Quick actions",
+        (Lang::Ar, "quick_actions") => "إجراءات سريعة",
+        (Lang::Fr, "quick_actions_desc") => "Vos raccourcis RIVER, comme sur le téléphone.",
+        (Lang::En, "quick_actions_desc") => "Your RIVER shortcuts, as on the phone.",
+        (Lang::Ar, "quick_actions_desc") => "اختصاراتك في RIVER، كما على الهاتف.",
         // The connect page's hint names the phone's long-press; here it is the menu.
         (Lang::Fr, "hint") => "Pour changer d'adresse plus tard : menu RIVER › Changer de serveur.",
         (Lang::En, "hint") => "To change the address later: RIVER menu › Change server.",
@@ -191,7 +228,7 @@ fn go(app: &AppHandle, url: Url) {
     }
 }
 
-fn open_outside(app: &AppHandle, url: &str) {
+pub fn open_outside(app: &AppHandle, url: &str) {
     if let Err(e) = app.opener().open_url(url, None::<&str>) {
         eprintln!("[river] could not open {url}: {e}");
     }
@@ -229,8 +266,7 @@ fn shell_link(app: &AppHandle, url: &Url) {
                         eprintln!("[river] could not keep the address: {e}");
                     }
                     shell.set_origin(Some(origin.clone()));
-                    #[cfg(target_os = "macos")]
-                    allow_window_drag(&app, &origin);
+                    bridge::allow_server(&app, &origin);
                     go(&app, origin);
                 } else {
                     connect_failed(&app, "not_river");
@@ -259,12 +295,31 @@ fn connect_failed(app: &AppHandle, reason: &'static str) {
     }
 }
 
-fn change_server(app: &AppHandle) {
+pub fn change_server(app: &AppHandle) {
     let shell = app.state::<Shell>();
     server::clear(&shell.config_dir);
     shell.set_origin(None);
     app.state::<widgets::Widgets>().forget_snapshots(&shell.config_dir);
+    bridge::forget(app);
+    refresh_menu(app);
     go(app, local_page(""));
+}
+
+/// `rivererp://open?path=/treasury`, `rivererp://palette`, `rivererp://change-server`
+/// (the iOS app's links, RiverLink.swift).
+fn river_link(app: &AppHandle, url: &Url) {
+    if url.scheme() != "rivererp" {
+        return;
+    }
+    match url.host_str().unwrap_or("") {
+        "open" => {
+            let path = url.query_pairs().find(|(k, _)| k == "path").map(|(_, v)| v.into_owned()).unwrap_or_else(|| "/".into());
+            bridge::launch(app, &path);
+        }
+        "palette" => bridge::launch(app, "river:palette"),
+        "change-server" => change_server(app),
+        _ => {}
+    }
 }
 
 /// Every navigation of a RIVER window. `false` cancels it.
@@ -302,7 +357,7 @@ fn new_window(app: &AppHandle, url: Url, features: tauri::webview::NewWindowFeat
         }
         return NewWindowResponse::Deny;
     }
-    let n = app.state::<Shell>().popups.fetch_add(1, Ordering::Relaxed);
+    let n = app.state::<Shell>().next_popup();
     let builder = river_webview(app, &format!("popup-{n}"), WebviewUrl::External("about:blank".parse().expect("static url")))
         .window_features(features)
         .title("RIVER ERP")
@@ -341,7 +396,7 @@ fn download(app: &AppHandle, event: DownloadEvent<'_>) -> bool {
 }
 
 /// `facture.pdf`, else `facture (1).pdf`, `facture (2).pdf`…
-fn free_name(dir: &Path, name: &str) -> PathBuf {
+pub fn free_name(dir: &Path, name: &str) -> PathBuf {
     // A name from the server: no folders in it.
     let name = Path::new(name).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "document".into());
     let first = dir.join(&name);
@@ -357,35 +412,9 @@ fn free_name(dir: &Path, name: &str) -> PathBuf {
         .expect("an unused name")
 }
 
-/// The one thing the RIVER server's pages may ask the shell for: to move or
-/// zoom the window by its top bar (the macOS window has no title bar). Added
-/// at run time because the server address is the person's own. Everything
-/// else stays closed.
-#[cfg(target_os = "macos")]
-fn allow_window_drag(app: &AppHandle, origin: &Url) {
-    use tauri::ipc::CapabilityBuilder;
-    let shell = app.state::<Shell>();
-    let key = origin.origin().ascii_serialization();
-    let Ok(mut done) = shell.dragging.lock() else { return };
-    if !key.starts_with("http") || done.contains(&key) {
-        return;
-    }
-    let capability = CapabilityBuilder::new(format!("window-drag-{}", done.len()))
-        .remote(format!("{key}/*"))
-        .window(MAIN)
-        .permission("core:window:allow-start-dragging")
-        .permission("core:window:allow-toggle-maximize");
-    match app.add_capability(capability) {
-        Ok(()) => {
-            done.insert(key);
-        }
-        Err(e) => eprintln!("[river] window drag not allowed for {key}: {e}"),
-    }
-}
-
 fn river_webview<'a>(app: &'a AppHandle, label: &str, url: WebviewUrl) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let (nav, win, dl) = (app.clone(), app.clone(), app.clone());
-    let builder = WebviewWindowBuilder::new(app, label, url).initialization_script(LINK_SCRIPT);
+    let builder = WebviewWindowBuilder::new(app, label, url).initialization_script(LINK_SCRIPT).initialization_script(bridge::SCRIPT);
     #[cfg(target_os = "macos")]
     let builder = builder.initialization_script(MAC_SCRIPT);
     builder
@@ -400,9 +429,8 @@ fn build_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
         Some(origin) => WebviewUrl::External(origin),
         None => WebviewUrl::App("index.html".into()),
     };
-    #[cfg(target_os = "macos")]
     if let Some(origin) = shell.origin() {
-        allow_window_drag(app, &origin);
+        bridge::allow_server(app, &origin);
     }
     let window = river_webview(app, MAIN, start)
         .title("RIVER ERP")
@@ -414,7 +442,8 @@ fn build_main(app: &AppHandle) -> tauri::Result<WebviewWindow> {
     let window = window.title_bar_style(tauri::TitleBarStyle::Overlay).hidden_title(true);
     window
         .on_page_load(|w, payload| {
-            if payload.event() != PageLoadEvent::Finished {
+            if payload.event() == PageLoadEvent::Started {
+                w.app_handle().state::<bridge::Bridge>().page_started();
                 return;
             }
             if !is_local(payload.url()) {
@@ -437,7 +466,46 @@ fn focused(app: &AppHandle) -> Option<WebviewWindow> {
     app.webview_windows().into_values().find(|w| w.is_focused().unwrap_or(false)).or_else(|| main_window(app))
 }
 
+/// The menu again (the File › New items follow the person's Quick actions).
+pub fn refresh_menu(app: &AppHandle) {
+    match menu(app) {
+        Ok(m) => {
+            let _ = app.set_menu(m);
+        }
+        Err(e) => eprintln!("[river] menu: {e}"),
+    }
+}
+
+#[cfg(target_os = "macos")]
+const BACK_KEY: &str = "Cmd+[";
+#[cfg(target_os = "macos")]
+const FORWARD_KEY: &str = "Cmd+]";
+#[cfg(not(target_os = "macos"))]
+const BACK_KEY: &str = "Alt+Left";
+#[cfg(not(target_os = "macos"))]
+const FORWARD_KEY: &str = "Alt+Right";
+
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let tiles = app.try_state::<bridge::Bridge>().and_then(|b| b.tiles.lock().ok().map(|t| t.clone())).unwrap_or_default();
+    let new_menu = Submenu::new(app, word("new"), true)?;
+    if tiles.is_empty() {
+        new_menu.append(&MenuItem::with_id(app, "qa-none", word("new_empty"), false, None::<&str>)?)?;
+    }
+    for (i, tile) in tiles.iter().enumerate() {
+        let label = tile.get("label").and_then(|v| v.as_str()).unwrap_or("");
+        // ⌘N / Ctrl+N: the first tile, as on the iPad.
+        let key = if i == 0 { Some("CmdOrCtrl+N") } else { None };
+        new_menu.append(&MenuItem::with_id(app, format!("qa-{i}"), label, true, key)?)?;
+    }
+    let file = Submenu::with_items(
+        app,
+        word("file"),
+        true,
+        &[
+            &new_menu,
+            &MenuItem::with_id(app, "search", word("search"), true, Some("CmdOrCtrl+K"))?,
+        ],
+    )?;
     let river = Submenu::with_items(
         app,
         "RIVER",
@@ -471,6 +539,9 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         word("view"),
         true,
         &[
+            &MenuItem::with_id(app, "back", word("back"), true, Some(BACK_KEY))?,
+            &MenuItem::with_id(app, "forward", word("forward"), true, Some(FORWARD_KEY))?,
+            &PredefinedMenuItem::separator(app)?,
             &MenuItem::with_id(app, "reload", word("reload"), true, Some("CmdOrCtrl+R"))?,
             &PredefinedMenuItem::fullscreen(app, None)?,
         ],
@@ -484,7 +555,7 @@ fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             &MenuItem::with_id(app, "show-widgets", word("show_widgets"), true, None::<&str>)?,
         ],
     )?;
-    Menu::with_items(app, &[&river, &edit, &view, &widgets])
+    Menu::with_items(app, &[&river, &file, &edit, &view, &widgets])
 }
 
 fn on_menu(app: &AppHandle, id: &str) {
@@ -507,8 +578,76 @@ fn on_menu(app: &AppHandle, id: &str) {
         "change-server" => change_server(app),
         "add-widget" => widgets::add(app),
         "show-widgets" => widgets::open_all(app),
-        _ => {}
+        "search" => search(app),
+        "back" | "forward" => {
+            if let Some(w) = focused(app) {
+                let _ = w.eval(if id == "back" { "history.back()" } else { "history.forward()" });
+            }
+        }
+        "open" => show_main(app),
+        "quit" => app.exit(0),
+        _ => {
+            if let Some(i) = id.strip_prefix("qa-").and_then(|n| n.parse::<usize>().ok()) {
+                let target = app
+                    .state::<bridge::Bridge>()
+                    .tiles
+                    .lock()
+                    .ok()
+                    .and_then(|t| t.get(i).and_then(|t| t.get("url")).and_then(|u| u.as_str()).map(str::to_string));
+                if let Some(target) = target {
+                    bridge::launch(app, &target);
+                }
+            }
+        }
     }
+}
+
+/// The page's search palette: through the bridge, or (a server from before
+/// it) the page's own ⌘K / Ctrl+K.
+fn search(app: &AppHandle) {
+    if app.state::<bridge::Bridge>().is_ready() {
+        bridge::launch(app, "river:palette");
+    } else if let Some(w) = main_window(app) {
+        show_main(app);
+        let mac = cfg!(target_os = "macos");
+        let _ = w.eval(format!("document.dispatchEvent(new KeyboardEvent('keydown',{{key:'k',code:'KeyK',metaKey:{mac},ctrlKey:{},bubbles:true}}))", !mac));
+    }
+}
+
+fn show_main(app: &AppHandle) {
+    if let Some(w) = main_window(app) {
+        let _ = w.unminimize();
+        let _ = w.show();
+        let _ = w.set_focus();
+    }
+}
+
+/// The tray / menu-bar icon: RIVER, its search, a widget, the server.
+fn tray(app: &AppHandle) -> tauri::Result<()> {
+    let menu = Menu::with_items(
+        app,
+        &[
+            &MenuItem::with_id(app, "open", word("open"), true, None::<&str>)?,
+            &MenuItem::with_id(app, "search", word("search"), true, None::<&str>)?,
+            &MenuItem::with_id(app, "add-widget", word("add_widget"), true, None::<&str>)?,
+            &PredefinedMenuItem::separator(app)?,
+            &MenuItem::with_id(app, "change-server", word("change"), true, None::<&str>)?,
+            &MenuItem::with_id(app, "quit", word("quit"), true, None::<&str>)?,
+        ],
+    )?;
+    let mut builder = TrayIconBuilder::with_id("river").tooltip("RIVER ERP").menu(&menu).show_menu_on_left_click(false);
+    if let Some(icon) = app.default_window_icon() {
+        builder = builder.icon(icon.clone());
+    }
+    builder
+        .on_menu_event(|app, event| on_menu(app, event.id().as_ref()))
+        .on_tray_icon_event(|tray, event| {
+            if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event {
+                show_main(tray.app_handle());
+            }
+        })
+        .build(app)?;
+    Ok(())
 }
 
 // ------------------------------------------------------------------ main
@@ -516,13 +655,10 @@ fn on_menu(app: &AppHandle, id: &str) {
 fn main() {
     tauri::Builder::default()
         // First: a second launch only brings the open window forward.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = main_window(app) {
-                let _ = w.unminimize();
-                let _ = w.show();
-                let _ = w.set_focus();
-            }
-        }))
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| show_main(app)))
+        // After single-instance (its deep-link feature hands a second launch's link here).
+        .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_notification::init())
         // Size and place of the main window and the widgets (PDF windows come and go).
         .plugin(tauri_plugin_window_state::Builder::default().with_filter(|label| label == MAIN || widgets::id_of(label).is_some()).build())
         .plugin(tauri_plugin_opener::init())
@@ -536,6 +672,7 @@ fn main() {
             widgets::widget_pin,
             widgets::widget_close,
             widgets::widget_open,
+            bridge::river_shell,
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -543,14 +680,34 @@ fn main() {
             let dev = dev_override();
             let origin = dev.clone().or_else(|| server::load(&config_dir));
             handle.manage(widgets::Widgets::load(&config_dir));
+            handle.manage(bridge::Bridge::with_tiles(bridge::load_tiles(&config_dir)));
             handle.manage(Shell {
                 origin: Mutex::new(origin.clone()),
                 config_dir,
                 popups: AtomicUsize::new(0),
-                #[cfg(target_os = "macos")]
-                dragging: Mutex::new(Default::default()),
+                allowed: Mutex::new(Default::default()),
             });
             build_main(&handle)?;
+            refresh_menu(&handle);
+            if let Err(e) = tray(&handle) {
+                eprintln!("[river] no tray icon: {e}");
+            }
+            // rivererp:// links: the one that started the app, then every later one.
+            #[cfg(any(windows, target_os = "linux"))]
+            if let Err(e) = handle.deep_link().register_all() {
+                eprintln!("[river] rivererp:// not registered: {e}");
+            }
+            if let Ok(Some(urls)) = handle.deep_link().get_current() {
+                for u in urls {
+                    river_link(&handle, &u);
+                }
+            }
+            let links = handle.clone();
+            handle.deep_link().on_open_url(move |event| {
+                for u in event.urls() {
+                    river_link(&links, &u);
+                }
+            });
             widgets::open_all(&handle);
             widgets::start_refresh_loop(&handle);
             // The window opens straight on the server; if it does not answer,

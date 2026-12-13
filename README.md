@@ -19,10 +19,25 @@ native apps; the macOS build (`.app`/`.dmg`) is the same code, see
 - **External links** open in the default browser; mail, phone and WhatsApp
   links go to the system. Pages of your server stay in the app; a PDF or a
   page the app opens with `window.open` gets its own RIVER window.
+- **The phone apps' bridge.** Your server's pages see the app as a RIVER
+  shell (`window.Capacitor`, platform `desktop`, `src/bridge.rs`), so they
+  use the same native paths as on Android and iOS: exports and PDFs saved
+  to Downloads, PDFs printed through the system dialog (their own window on
+  Windows and macOS, the default viewer on Linux), RIVER's notifications as
+  desktop notifications, « Changer de serveur » in the profile menu and under
+  the sign-in, and files shared with « Partager » saved to Downloads and shown
+  in their folder (no share sheet every desktop has).
 - **Downloads** (exports, PDFs) go to the Downloads folder, never over an
   existing file (`facture (1).pdf`…), and are shown in the file manager.
 - **Printing:** the page's own print buttons, and **RIVER › Imprimer…**
   (Ctrl+P), which prints the current window.
+- **Menus and shortcuts:** **Fichier › Nouveau** lists your Quick actions
+  (Ctrl/⌘ N is the first), **Rechercher dans RIVER…** (Ctrl/⌘ K) opens the
+  search palette, **Affichage › Précédent / Suivant** (Alt+←/→, ⌘[ / ⌘]).
+- **Tray / menu-bar icon:** open RIVER, search, a new widget, change server,
+  quit.
+- **`rivererp://` links,** as on iOS: `rivererp://open?path=/treasury`,
+  `rivererp://palette`, `rivererp://change-server`.
 - **One window.** Launching it again brings the open window forward. Size and
   place are remembered.
 - **Desktop widgets.** Neither Windows nor Linux has a widget surface an app
@@ -34,15 +49,22 @@ native apps; the macOS build (`.app`/`.dmg`) is the same code, see
   session. The server composes every figure, so you see exactly what your
   dashboard shows you. It refreshes every 15 minutes, when a RIVER page
   loads, and on demand; offline it shows the last values. Clicking a block
-  opens that page in the main window. Widgets reopen where you left them.
+  opens that page in the main window (without a reload). Widgets reopen
+  where you left them. One block is the app's own: **Actions rapides**, your
+  Quick actions tiles as the phone's Actions widget shows them.
 - Menus in French, English or Arabic (system language).
 
 **No auto-update:** RIVER has no release channel yet (no GitHub releases, no
 update server). Once one exists, the Tauri updater plugin can be wired to it.
 
-**Security:** no page gets Tauri commands except the bundled widget page.
-The server's pages have no IPC at all (on macOS only: moving and zooming the window by the page's top bar, below), and the connect page talks to the app
-with `rivershell://` links, as on Android.
+**Security:** each command is allowed only where a capability grants it
+(`build.rs`'s app manifest). The widget commands belong to the bundled widget
+windows. Your server gets one command, `river_shell`, granted at run time to
+its exact origin and checked again on every call (the calling page's origin,
+the window); on macOS also moving and zooming the window by the page's top
+bar. A saved file opens by itself only if it is a document (PDF, image,
+spreadsheet…), never a program. The connect page talks to the app with
+`rivershell://` links, as on Android.
 
 ## Icons
 

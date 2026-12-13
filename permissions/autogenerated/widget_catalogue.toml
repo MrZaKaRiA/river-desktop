@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-widget-catalogue"
+description = "Enables the widget_catalogue command without any pre-configured scope."
+commands.allow = ["widget_catalogue"]
+
+[[permission]]
+identifier = "deny-widget-catalogue"
+description = "Denies the widget_catalogue command without any pre-configured scope."
+commands.deny = ["widget_catalogue"]

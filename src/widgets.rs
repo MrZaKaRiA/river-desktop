@@ -8,6 +8,10 @@
 //! cookies), exactly what the signed-in person sees on the dashboard. The
 //! server composes every figure; nothing is computed here.
 //!
+//! One block is the shell's own: `quick_actions`, the person's Quick actions
+//! tiles as the page pushed them (bridge.rs, setWidgetContext), as on the
+//! phone's Actions widget.
+//!
 //! Kept in widgets.json: each widget's blocks, whether it stays on top, and its
 //! last snapshots (shown offline). Position and size: the window-state plugin.
 
@@ -20,14 +24,25 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
+use tauri::{AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
-use crate::{server, Shell};
+use crate::Shell;
 
 const FILE: &str = "widgets.json";
 pub const PREFIX: &str = "widget-";
 /// The phone refreshes every 30 min (Android's floor); a desktop can afford 15.
 pub const REFRESH: Duration = Duration::from_secs(15 * 60);
+/// The block the shell draws itself (not asked of the server).
+pub const QUICK_ACTIONS: &str = "quick_actions";
+
+/// The Quick actions block, in the shape widget.html draws.
+fn quick_actions_snap(app: &AppHandle) -> Option<Value> {
+    let tiles = app.state::<crate::bridge::Bridge>().tiles.lock().ok()?.clone();
+    if tiles.is_empty() {
+        return None;
+    }
+    Some(json!({ "key": QUICK_ACTIONS, "title": crate::word("quick_actions"), "tiles": tiles }))
+}
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 pub struct Widget {
@@ -105,17 +120,36 @@ struct Answer {
     body: Option<Value>,
 }
 
+/// The main window's cookies for this server, as a Cookie header. WebKit on
+/// macOS answers `cookies_for_url` with nothing for some hosts (127.0.0.1, a
+/// bare host): then every cookie of the window, kept to this host.
+fn session_cookie(app: &AppHandle, origin: &tauri::Url) -> String {
+    let Some(w) = app.get_webview_window(crate::MAIN) else { return String::new() };
+    let mut list = w.cookies_for_url(origin.clone()).unwrap_or_default();
+    if list.is_empty() {
+        let host = origin.host_str().unwrap_or("").to_ascii_lowercase();
+        list = w
+            .cookies()
+            .unwrap_or_default()
+            .into_iter()
+            .filter(|c| {
+                let d = c.domain().unwrap_or("").trim_start_matches('.').to_ascii_lowercase();
+                !d.is_empty() && (host == d || host.ends_with(&format!(".{d}")))
+            })
+            .collect();
+    }
+    list.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; ")
+}
+
 /// GET {server}/api{path} with the main window's session, as the phone does
 /// (HomeWidgets.fetch). Blocking: never on the UI thread.
 fn fetch(app: &AppHandle, path: &str) -> Answer {
     let none = Answer { status: 0, body: None };
     let Some(origin) = app.state::<Shell>().origin() else { return none };
     let Ok(url) = origin.join(&format!("/api{path}")) else { return none };
-    let cookie = app
-        .get_webview_window(crate::MAIN)
-        .and_then(|w| w.cookies_for_url(origin.clone()).ok())
-        .map(|cs| cs.iter().map(|c| format!("{}={}", c.name(), c.value())).collect::<Vec<_>>().join("; "))
-        .unwrap_or_default();
+    let cookie = session_cookie(app, &origin);
+    #[cfg(debug_assertions)]
+    eprintln!("[river] widget fetch {path}: {} cookie(s)", cookie.matches('=').count());
     let base = origin.as_str().trim_end_matches('/');
     let agent = crate::server::agent()
         .timeout_connect(Duration::from_secs(8))
@@ -134,10 +168,16 @@ fn fetch(app: &AppHandle, path: &str) -> Answer {
     }
     let response = match req.call() {
         Ok(r) => r,
-        Err(ureq::Error::Status(code, _)) => return Answer { status: i32::from(code), body: None },
+        Err(ureq::Error::Status(code, _)) => {
+            #[cfg(debug_assertions)]
+            eprintln!("[river] widget fetch {path}: {code}");
+            return Answer { status: i32::from(code), body: None };
+        }
         Err(_) => return none,
     };
     let status = i32::from(response.status());
+    #[cfg(debug_assertions)]
+    eprintln!("[river] widget fetch {path}: {status}");
     if !(200..300).contains(&status) {
         return Answer { status, body: None };
     }
@@ -184,6 +224,15 @@ fn refresh_now(app: &AppHandle, id: u32) -> Value {
     let mut fresh = HashMap::new();
     let (mut worst, mut note, mut refused) = (0u8, None, false);
     for key in &w.keys {
+        if key == QUICK_ACTIONS {
+            match quick_actions_snap(app) {
+                Some(snap) => {
+                    fresh.insert(key.clone(), snap);
+                }
+                None => refused = true,
+            }
+            continue;
+        }
         let a = fetch(app, &format!("/mobile/home-widgets/{key}"));
         match a.body {
             Some(body) if (200..300).contains(&a.status) => {
@@ -250,6 +299,13 @@ pub fn add(app: &AppHandle) {
     }
 }
 
+/// Every widget again (new tiles, the page asked, signed in).
+pub fn push_all(app: &AppHandle) {
+    for id in app.state::<Widgets>().ids() {
+        push(app, id);
+    }
+}
+
 pub fn open_all(app: &AppHandle) {
     for id in app.state::<Widgets>().ids() {
         let _ = open_window(app, id);
@@ -289,10 +345,23 @@ pub async fn widget_state(app: AppHandle, id: u32) -> Value {
 pub async fn widget_catalogue(app: AppHandle) -> Value {
     tauri::async_runtime::spawn_blocking(move || {
         let a = fetch(&app, "/mobile/home-widgets");
-        match a.body {
+        let mut cat = match a.body {
             Some(b) if (200..300).contains(&a.status) => b,
             _ => json!({ "error": note_for(a.status).0, "status": a.status }),
+        };
+        // The shell's own block, offered once the page has sent the tiles.
+        let ours = json!({
+            "key": QUICK_ACTIONS,
+            "title": crate::word("quick_actions"),
+            "description": crate::word("quick_actions_desc"),
+            "available": quick_actions_snap(&app).is_some(),
+        });
+        match cat.get_mut("widgets").and_then(Value::as_array_mut) {
+            Some(list) => list.push(ours),
+            None if quick_actions_snap(&app).is_some() => cat = json!({ "widgets": [ours] }),
+            None => {}
         }
+        cat
     })
     .await
     .unwrap_or(Value::Null)
@@ -335,21 +404,9 @@ pub fn widget_close(app: AppHandle, id: u32) {
     }
 }
 
-/// A block's link (an app path such as /treasury) opens in the main window.
+/// A block's link or a tile (an app path such as /treasury, or `river:palette`)
+/// opens in the main window — without a reload when the page listens.
 #[tauri::command]
 pub fn widget_open(app: AppHandle, path: String) {
-    let Some(origin) = app.state::<Shell>().origin() else { return };
-    if !path.starts_with('/') || path.starts_with("//") {
-        return;
-    }
-    let Ok(target) = origin.join(&path) else { return };
-    if !server::same_origin(&origin, &target) {
-        return;
-    }
-    if let Some(main) = app.get_webview_window(crate::MAIN) {
-        let _ = main.navigate(Url::clone(&target));
-        let _ = main.unminimize();
-        let _ = main.show();
-        let _ = main.set_focus();
-    }
+    crate::bridge::launch(&app, &path);
 }

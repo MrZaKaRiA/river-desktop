@@ -42,6 +42,17 @@
         main { flex: 1; overflow: auto; padding: 4px 0; }
         .block { padding: 10px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
         .block:last-child { border-bottom: 0; }
+        .block.tiles-block { cursor: default; }
+        .block.tiles-block:hover { background: transparent; }
+        .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; margin-top: 6px; }
+        .tile {
+            display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
+            border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink);
+            font: inherit; font-size: 12px; line-height: 1.2; text-align: center; cursor: pointer;
+        }
+        .tile:hover { background: var(--hover); }
+        .tile img { width: 22px; height: 22px; }
+        @media (prefers-color-scheme: dark) { .tile img { filter: invert(1); } }
         .block:hover { background: var(--hover); }
         .block h2 { margin: 0 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
         .value { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -185,7 +196,29 @@
             return svg;
         }
 
+        /* The Quick actions block: the person's tiles, as the page sent them. */
+        function tilesBlock(s) {
+            var b = el('div', 'block tiles-block');
+            b.appendChild(el('h2', '', s.title || ''));
+            var grid = el('div', 'tiles');
+            (s.tiles || []).forEach(function (tile) {
+                var btn = el('button', 'tile');
+                btn.type = 'button';
+                if (tile.icon && /^data:image\/png;base64,/.test(tile.icon)) {
+                    var img = el('img');
+                    img.src = tile.icon;
+                    img.alt = '';
+                    btn.appendChild(img);
+                }
+                btn.appendChild(el('span', '', tile.label || ''));
+                btn.onclick = function () { invoke('widget_open', { path: String(tile.url || '') }); };
+                grid.appendChild(btn);
+            });
+            b.appendChild(grid);
+            return b;
+        }
         function block(s) {
+            if (s.tiles) return tilesBlock(s);
             var b = el('div', 'block');
             b.appendChild(el('h2', '', s.title || ''));
             if (s.value != null && s.value !== '') b.appendChild(el('div', 'value', String(s.value)));

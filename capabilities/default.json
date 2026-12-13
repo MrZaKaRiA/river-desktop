@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "No command is exposed to any page: the connect page talks to the shell with rivershell:// links, and the RIVER server's pages get no IPC at all.",
+  "description": "Nothing for the bundled connect page: it talks to the shell with rivershell:// links. The chosen RIVER server gets river_shell at run time (bridge::allow_server); the widget windows their own commands (widgets.json).",
   "windows": [],
   "permissions": []
 }
