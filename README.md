@@ -88,9 +88,16 @@ apps/desktop-rust/scripts/icons.sh
   right-to-left language) and the same script starts the native drag on a
   mousedown on the bar's empty area (double click zooms). Those two window
   commands (`start_dragging`, `toggle_maximize`) are granted at run time to the
-  person's own server origin only (`allow_window_drag`); everything else stays
-  closed.
-- **Build:** `apps/desktop-rust/scripts/mac-app.sh` (= `cargo tauri build --bundles app`).
+  person's own server origin only (`bridge::allow_server`), with the bridge.
+- **Build:** `apps/desktop-rust/scripts/mac-app.sh` (= `cargo tauri build --bundles app`),
+  or `cargo tauri build --bundles dmg` for the installer.
+- **Signature.** Without the paid Apple Developer Program the app is signed
+  ad hoc (`bundle.macOS.signingIdentity: "-"`): the whole bundle is sealed, so
+  a downloaded copy is never reported « damaged ». It is not notarized, so on
+  first launch macOS says it cannot verify it: **System Settings › Privacy &
+  Security › Open Anyway** (once). `APPLE_SIGNING_IDENTITY` (a Developer ID)
+  replaces the ad hoc signature once the paid program is joined; notarize then
+  and the warning goes away.
 - **Apple Passwords (logins, passwords, 2FA codes inside the app).** WKWebView
   only offers saved logins to an app that is signed with the *Associated
   Domains* entitlement, which a free Apple Personal Team cannot have. Until the
