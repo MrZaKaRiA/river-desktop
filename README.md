@@ -67,8 +67,9 @@ The server is `river`.
   Quick actions tiles as the phone's Actions widget shows them.
 - Menus in French, English or Arabic (system language).
 
-**No auto-update:** RIVER has no release channel yet (no GitHub releases, no
-update server). Once one exists, the Tauri updater plugin can be wired to it.
+**No auto-update:** new versions are published on this repository's Releases
+page; download and install the new file over the old one. The Tauri updater
+plugin is not wired to it.
 
 **Security:** each command is allowed only where a capability grants it
 (`build.rs`'s app manifest). The widget commands belong to the bundled widget
