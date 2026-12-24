@@ -2762,7 +2762,7 @@ dependencies = [
 
 [[package]]
 name = "river-desktop"
-version = "27.1.6"
+version = "27.1.7"
 dependencies = [
  "base64 0.22.1",
  "rustls",
