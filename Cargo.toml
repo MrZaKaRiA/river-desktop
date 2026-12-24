@@ -1,6 +1,6 @@
 [package]
 name = "river-desktop"
-version = "27.3.0"
+version = "27.1.6"
 edition = "2021"
 description = "RIVER ERP for Windows, Linux and macOS: a Tauri 2 window on the user's own RIVER server"
 license = "UNLICENSED"
